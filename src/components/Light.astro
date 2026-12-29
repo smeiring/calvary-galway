@@ -5,7 +5,7 @@
  * "home" is the full hero; "page" is the shorter header of inner pages. The policy in src/middleware.ts
  * refuses style attributes, so each placement is a class here.
  */
-interface Props { at?: 'home' | 'page' | 'center' }
+interface Props { at?: 'home' | 'page' | 'hero' }
 const { at = 'home' } = Astro.props;
 ---
 <div class:list={['light', at]} aria-hidden="true">
@@ -20,7 +20,7 @@ const { at = 'home' } = Astro.props;
   /* Where the beam crosses the horizon. */
   .home { --x: 74%; --y: 47%; }
   .page { --x: 80%; --y: 58%; }
-  .center { --x: 50%; --y: 37%; }
+  .hero { --x: 80%; --y: 37%; }
   @media (max-width: 47.99rem) { .home { --x: 84%; } .page { --x: 86%; } }
   .light span { position: absolute; display: block; }
 

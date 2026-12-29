@@ -12,7 +12,7 @@ const roman = ['I', 'II', 'III', 'IV'];
 <Base>
   <section class="hero">
     <img class="sea" src="/img/sea-1400.webp" srcset="/img/sea-800.webp 800w, /img/sea-1400.webp 1400w, /img/sea-1900.webp 1900w" sizes="(max-width: 48rem) 260vw, 100vw" alt="" width="1900" height="466" fetchpriority="high" />
-    <Light at="center" />
+    <Light at="hero" />
     <div class="wrap inner">
       <p class="eyebrow"><span {...e('eyebrow')}>{home.eyebrow}</span></p>
       <h1>{home.headline.map((w, i) => <span {...e(`headline.${i}`)}>{w}</span>)}</h1>
