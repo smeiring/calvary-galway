@@ -1,11 +1,12 @@
 ---
 import Page from '../layouts/Page.astro';
 import MessageList from '../components/MessageList.astro';
-import { bibleOrder, byBook, groupSeries, NEW_TESTAMENT, publicRecordings, recentTeachings } from '../lib/recordings';
+import { bibleOrder, byBook, currentSeries, groupSeries, NEW_TESTAMENT, publicRecordings, recentTeachings } from '../lib/recordings';
 const { content: { watch, site }, edit } = Astro.locals;
 const e = edit('watch');
 const recordings = await publicRecordings();
 const recent = recentTeachings(recordings);
+const now = currentSeries(recordings);
 const { books, other } = byBook(recordings);
 const testaments = [
   { key: 'oldTitle', title: watch.oldTitle, books: books.slice(0, NEW_TESTAMENT) },
@@ -25,7 +26,16 @@ const count = (n: number) => (n === 1 ? '1 message' : `${n} messages`);
   {recent.length > 0 && (
     <section class="deep band">
       <div class="wrap split">
-        <h2 {...e('latestTitle')}>{watch.latestTitle}</h2>
+        <div>
+          <h2 {...e('latestTitle')}>{watch.latestTitle}</h2>
+          {now && (
+            <a class="now" href={`/series/${now.slug}`}>
+              <small>Now preaching</small>
+              <strong>{now.name}</strong>
+              <span>{now.messages.length === 1 ? '1 teaching' : `${now.messages.length} teachings`} so far. See the whole book in order.</span>
+            </a>
+          )}
+        </div>
         <MessageList messages={recent} series />
       </div>
     </section>
@@ -84,6 +94,11 @@ const count = (n: number) => (n === 1 ? '1 message' : `${n} messages`);
 <style>
   .deep .rows > li { border-color: #ffffff30; }
   .split + #books { padding-top: 0; }
+  .now { display: flex; flex-direction: column; gap: .35rem; margin-top: 2rem; padding: 1.5rem; border: 1px solid #ffffff38; text-decoration: none; color: #fff; max-width: 22rem; transition: border-color .3s; }
+  .now:hover { border-color: var(--gold); }
+  .now small { color: var(--gold); font-size: .75rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+  .now strong { font: 400 2rem/1.1 var(--display); }
+  .now span { color: #ffffffb3; font-size: .9375rem; }
   .intro { margin-top: 1rem; color: var(--muted); max-width: 40rem; }
   .testament { margin-top: clamp(2rem, 4vw, 3rem); }
   .testament h3 { font: 600 .8125rem/1 var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }

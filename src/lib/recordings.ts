@@ -8,12 +8,15 @@ export interface Recording {
   size: number; copied: number; error: string; updated_at: string;
 }
 
+// The columns the lists need.
+const LIST = 'id, slug, title, date, speaker, passage, series, summary, published, drive_file_id, video, r2_key, size, copied, error, updated_at';
+
 export const niceDate = (iso: string, weekday = false) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-IE', { ...(weekday && { weekday: 'long' }), day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 export async function publicRecordings(): Promise<Recording[]> {
   try {
-    return (await env.DB.prepare("SELECT * FROM recordings WHERE published = 1 AND video = 'ready' ORDER BY date DESC, id DESC LIMIT 1000").all<Recording>()).results;
+    return (await env.DB.prepare(`SELECT ${LIST} FROM recordings WHERE published = 1 AND video = 'ready' ORDER BY date DESC, id DESC LIMIT 2000`).all<Recording>()).results;
   } catch (err) {
     console.error('recordings unavailable', err);
     return [];
@@ -55,6 +58,13 @@ export function byBook(list: Recording[]): { books: { name: string; messages: Re
     else other.push(r);
   }
   return { books, other };
+}
+
+/** The series being preached now: the series of the newest message, if it is a book of the Bible and was preached in the last two months. */
+export function currentSeries(list: Recording[]): Series | undefined {
+  const recent = recentTeachings(list, 1)[0];
+  if (!recent || !BOOK_NAMES.includes(recent.series.trim())) return;
+  return groupSeries(list).find((g) => g.slug === seriesSlug(recent.series));
 }
 
 /** The messages preached in the last two months, newest first, at most eight. The list comes newest first. */
@@ -99,7 +109,7 @@ export async function findRecording(slug: string, editor: boolean) {
 }
 
 export const allRecordings = async () =>
-  (await env.DB.prepare('SELECT * FROM recordings ORDER BY date DESC, id DESC LIMIT 500').all<Recording>()).results;
+  (await env.DB.prepare(`SELECT ${LIST} FROM recordings ORDER BY date DESC, id DESC LIMIT 2000`).all<Recording>()).results;
 
 const byId = async (id: unknown) => {
   const r = await env.DB.prepare('SELECT * FROM recordings WHERE id = ?').bind(Number(id)).first<Recording>();

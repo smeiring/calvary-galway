@@ -21,8 +21,8 @@ const who = [r.title !== r.passage && r.passage, r.speaker].filter(Boolean).join
     {r.summary && <p>{r.summary}</p>}
     {(prev || next) && (
       <nav class="steps" aria-label={`More from ${r.series}`}>
-        {prev && <a href={`/sermons/${prev.slug}`} rel="prev">Previous: {prev.title}</a>}
-        {next && <a href={`/sermons/${next.slug}`} rel="next">Next: {next.title}</a>}
+        {prev && <a href={`/sermons/${prev.slug}`} rel="prev"><small>Previous in {r.series}</small><strong>{prev.title}</strong>{prev.title !== prev.passage && prev.passage && <span>{prev.passage}</span>}</a>}
+        {next && <a href={`/sermons/${next.slug}`} rel="next"><small>Next in {r.series}</small><strong>{next.title}</strong>{next.title !== next.passage && next.passage && <span>{next.passage}</span>}</a>}
       </nav>
     )}
     <p><a href="/teachings#books">All teachings</a></p>
@@ -32,7 +32,12 @@ const who = [r.title !== r.passage && r.passage, r.speaker].filter(Boolean).join
   audio { display: block; width: 100%; }
   video { display: block; width: 100%; max-height: 80vh; aspect-ratio: 16 / 9; background: var(--deep); }
   .meta { margin-top: 1.5rem; }
-  .steps { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 2rem; margin-block: 2rem; }
-  .steps [rel=next] { margin-left: auto; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin-block: 2.5rem; max-width: none; }
+  .steps a { display: flex; flex-direction: column; gap: .3rem; padding: 1.25rem 1.5rem; background: #fff; border: 1px solid var(--line); text-decoration: none; transition: border-color .3s, transform .3s var(--ease); }
+  .steps a:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .steps [rel=next] { grid-column: -2; text-align: right; }
+  .steps small { color: var(--gold); font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+  .steps strong { font: 400 1.3rem/1.25 var(--display); }
+  .steps span { color: var(--muted); font-size: .9375rem; }
   .draft { padding: 1rem; border: 1px solid var(--wine); max-width: none; }
 </style>
