@@ -47,21 +47,90 @@ async function get(url: string, headers: Record<string, string> = {}) {
   throw new Error(`Google Drive answered with an error (${res.status}).`);
 }
 
-export async function listVideos(pageToken?: string): Promise<{ files: DriveFile[]; nextPageToken?: string }> {
+const FOLDER = 'application/vnd.google-apps.folder';
+/** Enough for a folder per year with a folder per month inside, many times over. */
+const MAX_FOLDERS = 300;
+const MAX_DEPTH = 6;
+
+function rootFolder(): string {
   if (!env.DRIVE_FOLDER_ID || !/^[\w-]+$/.test(env.DRIVE_FOLDER_ID)) throw new Error('No Drive folder is set. See the README, "Google setup".');
+  return env.DRIVE_FOLDER_ID;
+}
+
+/** The shared folder and every folder inside it, by id, with a name to show such as "2026 / January". */
+async function folders(): Promise<Map<string, string>> {
+  const root = rootFolder();
+  const found = new Map([[root, '']]);
+  let level = [root];
+  for (let depth = 0; level.length && depth < MAX_DEPTH; depth++) {
+    const below: string[] = [];
+    // One question per 40 folders keeps the address short.
+    for (let i = 0; i < level.length; i += 40) {
+      const parents = level.slice(i, i + 40).map((id) => `'${id}' in parents`).join(' or ');
+      let pageToken: string | undefined;
+      do {
+        const q = new URLSearchParams({
+          q: `(${parents}) and mimeType = '${FOLDER}' and trashed = false`, pageSize: '1000', fields: 'nextPageToken,files(id,name,parents)',
+          supportsAllDrives: 'true', includeItemsFromAllDrives: 'true',
+        });
+        if (pageToken) q.set('pageToken', pageToken);
+        const page = (await (await get(`${API}?${q}`)).json()) as { files: { id: string; name: string; parents?: string[] }[]; nextPageToken?: string };
+        for (const f of page.files) {
+          if (found.has(f.id)) continue;
+          const above = found.get(f.parents?.find((p) => found.has(p)) ?? '') ?? '';
+          found.set(f.id, above ? `${above} / ${f.name}` : f.name);
+          below.push(f.id);
+        }
+        pageToken = page.nextPageToken;
+      } while (pageToken);
+      if (found.size > MAX_FOLDERS) throw new Error(`The recordings folder has more than ${MAX_FOLDERS} folders inside it. Move some out.`);
+    }
+    level = below;
+  }
+  return found;
+}
+
+/**
+ * Videos anywhere in the shared folder, newest first. The service account sees only what is shared with it,
+ * and anything shared with it some other way is left out, so a page can hold fewer than 30.
+ */
+export async function listVideos(pageToken?: string): Promise<{ files: (DriveFile & { folder: string })[]; nextPageToken?: string }> {
+  const inside = await folders();
   const q = new URLSearchParams({
-    q: `'${env.DRIVE_FOLDER_ID}' in parents and mimeType contains 'video/' and trashed = false`,
+    q: `mimeType contains 'video/' and trashed = false`,
     orderBy: 'createdTime desc', pageSize: '30', fields: `nextPageToken,files(${FIELDS})`,
     supportsAllDrives: 'true', includeItemsFromAllDrives: 'true',
   });
   if (pageToken) q.set('pageToken', pageToken);
-  return (await get(`${API}?${q}`)).json();
+  const page = (await (await get(`${API}?${q}`)).json()) as { files: DriveFile[]; nextPageToken?: string };
+  const files = page.files.flatMap((f) => {
+    const parent = f.parents?.find((p) => inside.has(p));
+    return parent ? [{ ...f, folder: inside.get(parent) ?? '' }] : [];
+  });
+  return { files, nextPageToken: page.nextPageToken };
 }
 
-/** Only files directly inside the shared folder count, whatever id is asked for. */
+/** Whether the file is in the shared folder or in a folder inside it, by walking up from the file. */
+async function inRecordings(file: DriveFile): Promise<boolean> {
+  const root = rootFolder();
+  let parents = file.parents ?? [];
+  for (let depth = 0; parents.length && depth <= MAX_DEPTH; depth++) {
+    if (parents.includes(root)) return true;
+    const res = await fetch(`${API}/${encodeURIComponent(parents[0])}?${new URLSearchParams({ fields: 'parents', supportsAllDrives: 'true' })}`, {
+      headers: { authorization: `Bearer ${await token()}` },
+    });
+    // The service account cannot see a folder that is not shared with it, so that is outside.
+    if (res.status === 404 || res.status === 403) return false;
+    if (!res.ok) throw new Error(`Google Drive answered with an error (${res.status}).`);
+    parents = ((await res.json()) as { parents?: string[] }).parents ?? [];
+  }
+  return false;
+}
+
+/** Only files inside the shared folder count, whatever id is asked for. */
 export async function getVideo(id: string): Promise<DriveFile & { bytes: number }> {
   const file = (await (await get(`${API}/${encodeURIComponent(id)}?${new URLSearchParams({ fields: FIELDS, supportsAllDrives: 'true' })}`)).json()) as DriveFile;
-  if (file.trashed || !file.parents?.includes(env.DRIVE_FOLDER_ID ?? '')) throw new Error('That file is not in the recordings folder.');
+  if (file.trashed || !(await inRecordings(file))) throw new Error('That file is not in the recordings folder.');
   if (!playable(file)) throw new Error('That file is not an MP4, so browsers may not play it. Convert it first.');
   const bytes = Number(file.size);
   if (!(bytes > 0)) throw new Error('That file is empty.');

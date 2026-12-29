@@ -6,7 +6,7 @@ import { allRecordings, niceDate } from '../../lib/recordings';
 const recordings = await allRecordings();
 const known = new Set(recordings.map((r) => r.drive_file_id));
 const page = Astro.url.searchParams.get('page') ?? undefined;
-let files: DriveFile[] = [];
+let files: (DriveFile & { folder: string })[] = [];
 let next: string | undefined;
 let driveError = '';
 try {
@@ -40,7 +40,7 @@ const state = (r: (typeof recordings)[number]) =>
   <ul class="rows">
     {files.map((f) => (
       <li>
-        <h3>{f.name}</h3><p>{about(f)}</p>
+        <h3>{f.name}</h3><p>{f.folder && <>In {f.folder}. </>}{about(f)}</p>
         {Number(f.size) > 3e9 && <p>This is a large file. A 720p export is quicker to watch and cheaper to store.</p>}
         {playable(f) ? (
           <details><summary>Copy to website</summary>
