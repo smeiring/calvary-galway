@@ -101,13 +101,15 @@ const roman = ['I', 'II', 'III', 'IV'];
   /* Dawn over the bay: sky to the horizon, the water below, and the light crossing at the centre. */
   .hero {
     position: relative; isolation: isolate; overflow: hidden; color: var(--foam);
-    min-height: min(100svh - 5.5rem, 56rem); display: flex; flex-direction: column; justify-content: flex-end;
-    background: linear-gradient(var(--night) 0%, #10303a 14%, #24505c 26%, #1a3f49 26.1%, var(--night) 100%);
+    /* How far below the menu the horizon sits. The words start just under it. */
+    --sky: clamp(5.5rem, 11vw, 8rem);
+    display: flex; flex-direction: column;
+    background: linear-gradient(var(--night) 0, #10303a calc(var(--sky) * .5), #24505c var(--sky), #1a3f49 calc(var(--sky) + 1px), var(--night) 100%);
   }
-  .sea { position: absolute; left: 0; right: 0; bottom: 0; top: 26%; z-index: -2; width: 100%; height: 74%; object-fit: cover; object-position: 50% 0; opacity: .9; mask-image: linear-gradient(#000 50%, transparent); }
+  .sea { position: absolute; left: 0; right: 0; bottom: 0; top: var(--sky); z-index: -2; width: 100%; height: calc(100% - var(--sky)); object-fit: cover; object-position: 50% 0; opacity: .9; mask-image: linear-gradient(#000 50%, transparent); }
   .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(70% 45% at 50% 72%, #0b1e2499, transparent), linear-gradient(transparent 70%, #0b1e24); pointer-events: none; }
   /* The water, seen through the cross. */
-  .inner { position: relative; padding-top: clamp(11rem, 22vw, 15rem); animation: rise 1.6s var(--ease) .5s both; }
+  .inner { position: relative; padding-top: calc(var(--sky) + 1.75rem); animation: rise 1.6s var(--ease) .5s both; }
   h1 { font: 700 clamp(3.2rem, 9.5vw, 8rem)/.95 var(--body); letter-spacing: -0.05em; text-transform: uppercase; text-shadow: 0 10px 40px #0b1e24; }
   /* Stepped, one word to a line, as in the first design. */
   h1 span { display: block; }
