@@ -3,7 +3,7 @@ import Page from '../layouts/Page.astro';
 const { content: { ministries: m }, edit, list } = Astro.locals;
 const e = edit('ministries');
 ---
-<Page title={m.title} edit={e('title')} description="Children's ministry, midweek Bible study, outreach and ways to serve at Calvary Galway.">
+<Page title={m.title} edit={e('title')} description="Midweek Bible study, prayer, outreach and ways to serve at Calvary Galway.">
   <div class="wrap intro">
     <p class="lede" {...e('intro')}>{m.intro}</p>
     <div class="actions"><a class="button" href="/contact">Contact us</a></div>
