@@ -100,7 +100,8 @@ const church = {
     .menu[aria-expanded='true'] + nav { display: flex; }
   }
   @media (scripting: none) { .menu { display: none; } nav { display: flex; } }
-  header { position: relative; z-index: 2; border-bottom: 1px solid #f4dfbd14; }
+  /* The menu stays at hand as the page scrolls. */
+  header { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #f4dfbd14; }
   footer { position: relative; overflow: hidden; }
   /* The beam of the hero, coming down once more to the foot of the page. */
   .mark { position: relative; display: flex; justify-content: center; padding-top: clamp(3rem, 6vw, 4.5rem); }

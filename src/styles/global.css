@@ -17,7 +17,7 @@
   --ease: cubic-bezier(.2, .7, .1, 1);
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--foam); color: var(--ink); font: 400 1.125rem/1.65 var(--body); overflow-x: clip; -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { font-family: var(--display); font-weight: 340; line-height: 1.08; margin: 0; text-wrap: balance; letter-spacing: -0.015em; font-variation-settings: 'SOFT' 30; }
 h2 { font: 700 clamp(1.9rem, 3.8vw, 2.8rem)/1.05 var(--body); letter-spacing: -0.03em; }

@@ -16,11 +16,16 @@ const roman = ['I', 'II', 'III', 'IV'];
     <div class="wrap inner">
       <p class="eyebrow"><span class="cross"></span><span {...e('eyebrow')}>{home.eyebrow}</span></p>
       <h1>{home.headline.map((w, i) => <span {...e(`headline.${i}`)}>{w}</span>)}</h1>
+      <p class="line" {...e('heroLine')}>{home.heroLine}</p>
+      <div class="actions">
+        <a class="button" href="/contact" {...e('visitText')}>{home.visitText}</a>
+        <a class="button plain" href="/watch" {...e('watchText')}>{home.watchText}</a>
+      </div>
     </div>
     <div class="strip wrap">
       <div><span>When</span><strong>Every Sunday, 11 am</strong></div>
       <div><span>Where</span><strong>{site.venue}, {site.area}</strong><a href={site.directionsUrl}>Get directions</a></div>
-      <div><span>Online</span><strong>Live on Facebook</strong><a href="/watch">Watch live</a></div>
+      <div><span>Call</span><strong><a href={`tel:${site.phoneIntl.replace(/\s/g, '')}`}>{site.phone}</a></strong><a href="/contact">More ways to reach us</a></div>
     </div>
   </section>
 
@@ -118,7 +123,11 @@ const roman = ['I', 'II', 'III', 'IV'];
   /* On phones the label wraps, so it stays clear of the beam. */
   @media (max-width: 47.99rem) { h1 span:nth-child(n) { padding-left: 0; } .inner .eyebrow { max-width: 70vw; } }
   h1 span:nth-child(2) { color: var(--dawn); font: italic 300 1em/.92 var(--display); text-transform: none; letter-spacing: -0.03em; }
-  .strip { display: grid; gap: 0; margin-top: clamp(3rem, 6vw, 5rem); border-top: 1px solid #f4dfbd26; }
+  .line { margin-top: clamp(1.5rem, 3vw, 2.25rem); font: 400 clamp(1.15rem, 1.8vw, 1.4rem)/1.4 var(--display); color: #f2f1ebdd; }
+  .inner .actions { margin-top: 1.5rem; }
+  .strip strong a { color: inherit; font-size: inherit; text-decoration: none; }
+  .strip strong a:hover { color: var(--dawn); }
+  .strip { display: grid; gap: 0; margin-top: clamp(2.5rem, 5vw, 4rem); border-top: 1px solid #f4dfbd26; }
   .strip > div { display: grid; align-content: start; gap: .25rem; padding: 1.5rem 0; border-bottom: 1px solid #f4dfbd26; }
   .strip span { font: 600 .75rem/1 var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--dawn); }
   .strip strong { font: 400 1.25rem/1.3 var(--display); }
