@@ -115,7 +115,8 @@ const roman = ['I', 'II', 'III', 'IV'];
   h1 span { display: block; }
   h1 span:nth-child(2) { padding-left: .6em; }
   h1 span:nth-child(3) { padding-left: 1.2em; }
-  @media (max-width: 47.99rem) { h1 span:nth-child(n) { padding-left: 0; } }
+  /* On phones the label wraps, so it stays clear of the beam. */
+  @media (max-width: 47.99rem) { h1 span:nth-child(n) { padding-left: 0; } .inner .eyebrow { max-width: 70vw; } }
   h1 span:nth-child(2) { color: var(--dawn); font: italic 300 1em/.92 var(--display); text-transform: none; letter-spacing: -0.03em; }
   .strip { display: grid; gap: 0; margin-top: clamp(3rem, 6vw, 5rem); border-top: 1px solid #f4dfbd26; }
   .strip > div { display: grid; align-content: start; gap: .25rem; padding: 1.5rem 0; border-bottom: 1px solid #f4dfbd26; }
