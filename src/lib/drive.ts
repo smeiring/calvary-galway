@@ -10,8 +10,15 @@ export interface DriveFile {
   videoMediaMetadata?: { width?: number; height?: number; durationMillis?: string };
 }
 
-/** Browsers can play these as they are. Anything else must be converted first. */
-export const playable = (f: { mimeType: string }) => ['video/mp4', 'video/webm'].includes(f.mimeType);
+/** Browsers can play these as they are, stored with this extension. Anything else must be converted first. */
+const PLAYABLE: Record<string, string> = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a' };
+export const playable = (f: { mimeType: string }) => f.mimeType in PLAYABLE;
+export const extension = (mimeType: string) => PLAYABLE[mimeType] ?? 'mp4';
+/** What the website serves a stored copy as, from its extension. */
+export const servedAs = (key: string) =>
+  ({ mp3: 'audio/mpeg', m4a: 'audio/mp4', webm: 'video/webm' } as Record<string, string>)[key.split('.').pop() ?? ''] ?? 'video/mp4';
+export const isAudio = (key: string | null) => !!key && servedAs(key).startsWith('audio/');
+const media = (f: { mimeType: string }) => /^(video|audio)\//.test(f.mimeType);
 
 let cached: { token: string; expires: number } | undefined;
 
@@ -69,7 +76,8 @@ async function find<T>(id: string, fields: string): Promise<T | undefined> {
 export interface Folder { id: string; name: string }
 
 /**
- * One folder of the shared folder: the way down to it, the folders in it and a page of its videos, newest first.
+ * One folder of the shared folder: the way down to it, the folders in it and a page of its recordings, newest first.
+ * Other files in the folder are left out, so a page can hold fewer than 30.
  * Drive answers reliably about one folder at a time, but misses files when one question names several.
  */
 export async function browse(folderId?: string, pageToken?: string): Promise<{
@@ -99,10 +107,11 @@ export async function browse(folderId?: string, pageToken?: string): Promise<{
   };
   const [sub, videos] = await Promise.all([
     list<{ files: Folder[] }>(`'${here}' in parents and mimeType = '${FOLDER}' and trashed = false`, 'name', 200, 'files(id,name)'),
-    list<{ files: DriveFile[]; nextPageToken?: string }>(`'${here}' in parents and mimeType contains 'video/' and trashed = false`,
+    // Asking for two kinds of file at once is the sort of question Drive answers unreliably, so filter here.
+    list<{ files: DriveFile[]; nextPageToken?: string }>(`'${here}' in parents and mimeType != '${FOLDER}' and trashed = false`,
       'createdTime desc', 30, `nextPageToken,files(${FIELDS})`, pageToken),
   ]);
-  return { path, folders: sub.files, files: videos.files, nextPageToken: videos.nextPageToken };
+  return { path, folders: sub.files, files: videos.files.filter(media), nextPageToken: videos.nextPageToken };
 }
 
 /** Whether the file is in the shared folder or in a folder inside it, by walking up from the file. */
@@ -118,10 +127,10 @@ async function inRecordings(file: DriveFile): Promise<boolean> {
 }
 
 /** Only files inside the shared folder count, whatever id is asked for. */
-export async function getVideo(id: string): Promise<DriveFile & { bytes: number }> {
+export async function getRecording(id: string): Promise<DriveFile & { bytes: number }> {
   const file = (await (await get(`${API}/${encodeURIComponent(id)}?${new URLSearchParams({ fields: FIELDS, supportsAllDrives: 'true' })}`)).json()) as DriveFile;
   if (file.trashed || !(await inRecordings(file))) throw new Error('That file is not in the recordings folder.');
-  if (!playable(file)) throw new Error('That file is not an MP4, so browsers may not play it. Convert it first.');
+  if (!playable(file)) throw new Error('That file is not an MP4 or MP3, so browsers may not play it. Convert it first.');
   const bytes = Number(file.size);
   if (!(bytes > 0)) throw new Error('That file is empty.');
   return { ...file, bytes };

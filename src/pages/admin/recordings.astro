@@ -1,6 +1,6 @@
 ---
 import Admin from '../../layouts/Admin.astro';
-import { browse, playable, type DriveFile, type Folder } from '../../lib/drive';
+import { browse, isAudio, playable, type DriveFile, type Folder } from '../../lib/drive';
 import { allRecordings, niceDate } from '../../lib/recordings';
 
 const recordings = await allRecordings();
@@ -24,7 +24,7 @@ const gb = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.max
 const stored = recordings.filter((r) => r.video === 'ready').reduce((t, r) => t + r.size, 0);
 const about = (f: DriveFile) => {
   const v = f.videoMediaMetadata;
-  return [gb(Number(f.size ?? 0)), v?.durationMillis && `${Math.round(+v.durationMillis / 60000)} minutes`, v?.height && `${v.height}p`].filter(Boolean).join(', ');
+  return [f.mimeType.startsWith('audio/') ? 'Audio' : 'Video', gb(Number(f.size ?? 0)), v?.durationMillis && `${Math.round(+v.durationMillis / 60000)} minutes`, v?.height && `${v.height}p`].filter(Boolean).join(', ');
 };
 // A date in the file name beats the day it was uploaded: 2027-01-03, or 03.01.2027 as in the older recordings.
 const guess = (f: DriveFile) => {
@@ -61,7 +61,7 @@ const state = (r: (typeof recordings)[number]) =>
       {folders.length > 0 && <ul>{folders.map((f) => <li><a href={open(f)}>{f.name}</a></li>)}</ul>}
     </nav>
   )}
-  {!driveError && !files.length && <p>There are no new videos {page ? 'on this page of' : 'directly in'} {here?.name ?? 'the Drive folder'}.{!page && folders.length > 0 && ' Open a folder above.'}</p>}
+  {!driveError && !files.length && <p>There are no new recordings {page ? 'on this page of' : 'directly in'} {here?.name ?? 'the Drive folder'}.{!page && folders.length > 0 && ' Open a folder above.'}</p>}
   <ul class="rows">
     {files.map((f) => (
       <li>
@@ -81,11 +81,11 @@ const state = (r: (typeof recordings)[number]) =>
               <button class="button" type="submit">Start copying</button>
             </form>
           </details>
-        ) : <p>Not an MP4, so some browsers can't play it. Convert it to MP4 and upload that to the folder.</p>}
+        ) : <p>Not an MP4 or MP3, so some browsers can't play it. Convert it and upload that to the folder.</p>}
       </li>
     ))}
   </ul>
-  {next && <p><a href={`/admin/recordings?${new URLSearchParams({ ...(folderId ? { folder: folderId } : {}), page: next })}`}>Older videos in {here?.name}</a></p>}
+  {next && <p><a href={`/admin/recordings?${new URLSearchParams({ ...(folderId ? { folder: folderId } : {}), page: next })}`}>Older recordings in {here?.name}</a></p>}
 
   <h2>Added to the website</h2>
   {!recordings.length && <p>None yet.</p>}
@@ -95,7 +95,7 @@ const state = (r: (typeof recordings)[number]) =>
         <h3>{r.title}</h3>
         <p>{niceDate(r.date)}{r.speaker && `, ${r.speaker}`}. <strong class="state">{state(r)}</strong></p>
         <div class="tools">
-          {r.video === 'ready' && <a href={`/sermons/${r.slug}`}>Watch</a>}
+          {r.video === 'ready' && <a href={`/sermons/${r.slug}`}>{isAudio(r.r2_key) ? 'Listen' : 'Watch'}</a>}
           {r.video === 'ready' && <button type="button" data-action={r.published ? 'unpublish' : 'publish'}>{r.published ? 'Take off the website' : 'Publish'}</button>}
           {r.video !== 'ready' && r.video !== 'copying' && <button type="button" data-action="copy">{r.video === 'failed' ? 'Try again' : 'Copy from Drive'}</button>}
           {r.video === 'copying' && <button type="button" data-action="copy" class="stuck">Restart if stuck</button>}

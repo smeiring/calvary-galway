@@ -83,7 +83,7 @@ Until this is done the form tells people to email instead; it never pretends to 
 ## Recordings
 
 Each week: download the stream from Facebook in HD (an MP4), name it with the date, such as `Service 2027-01-03.mp4`, and put it
-in the shared Drive folder, or in any folder inside it (such as one per year). **Facebook deletes live videos after 30 days**, so Drive holds the only lasting copy.
+in the shared Drive folder, or in any folder inside it (such as one per series). MP3 audio works too. **Facebook deletes live videos after 30 days**, so Drive holds the only lasting copy.
 
 Then use Admin > Recordings: **Copy to website**, watch it, **Publish**.
 Cloudflare copies in the background, so the page can be closed. **Remove copy** frees space; Drive keeps the original and it can be copied back.

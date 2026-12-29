@@ -1,5 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
+import { isAudio } from '../lib/drive';
 import { niceDate, publicRecordings } from '../lib/recordings';
 const { content: { watch, site }, edit } = Astro.locals;
 const e = edit('watch');
@@ -19,7 +20,7 @@ const recordings = await publicRecordings();
       {recordings.length > 0 ? (
         <ul class="rows">
           {recordings.map((r) => (
-            <li><h3><a href={`/sermons/${r.slug}`}>{r.title}</a></h3><p>{[r.passage, r.speaker, niceDate(r.date)].filter(Boolean).join(', ')}</p></li>
+            <li><h3><a href={`/sermons/${r.slug}`}>{r.title}</a></h3><p>{[r.passage, r.speaker, niceDate(r.date), isAudio(r.r2_key) && 'audio'].filter(Boolean).join(', ')}</p></li>
           ))}
         </ul>
       ) : (

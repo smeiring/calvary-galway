@@ -1,5 +1,5 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers';
-import { getVideo, readRange } from './drive';
+import { extension, getRecording, readRange } from './drive';
 
 const MIB = 1024 * 1024;
 /** The free plan allows 50 outside requests per copy, so keep to about 20 parts however big the file is. */
@@ -18,8 +18,8 @@ export class CopyRecording extends WorkflowEntrypoint<Cloudflare.Env, { id: numb
       const job = await step.do('start', { retries: { limit: 3, delay: '10 seconds', backoff: 'exponential' } }, async () => {
         const row = await DB.prepare('SELECT drive_file_id, r2_key FROM recordings WHERE id = ?').bind(id).first<{ drive_file_id: string; r2_key: string | null }>();
         if (!row) throw new Error('That recording was deleted.');
-        const file = await getVideo(row.drive_file_id);
-        const key = `recordings/${id}-${event.instanceId}.${file.mimeType === 'video/webm' ? 'webm' : 'mp4'}`;
+        const file = await getRecording(row.drive_file_id);
+        const key = `recordings/${id}-${event.instanceId}.${extension(file.mimeType)}`;
         const mp = await MEDIA.createMultipartUpload(key, { httpMetadata: { contentType: file.mimeType } });
         await DB.prepare("UPDATE recordings SET size = ?, copied = 0, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(file.bytes, id).run();
         return { fileId: file.id, size: file.bytes, key, uploadId: mp.uploadId, old: row.r2_key };

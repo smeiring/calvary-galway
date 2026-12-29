@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers';
 import type { APIRoute } from 'astro';
+import { servedAs } from '../../lib/drive';
 import { findRecording } from '../../lib/recordings';
 
 /** Streams a recording. Players ask for slices of the file so people can skip around. */
@@ -9,7 +10,7 @@ export const ALL: APIRoute = async ({ params, request, locals }) => {
   if (!r) return new Response('Not found', { status: 404 });
 
   const headers = new Headers({
-    'content-type': r.r2_key!.endsWith('.webm') ? 'video/webm' : 'video/mp4',
+    'content-type': servedAs(r.r2_key!),
     'accept-ranges': 'bytes',
     'cache-control': r.published ? 'public, max-age=3600' : 'private, no-store',
   });

@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { EditError } from './content';
-import { getVideo } from './drive';
+import { getRecording } from './drive';
 
 export interface Recording {
   id: number; slug: string; title: string; date: string; speaker: string; passage: string; series: string; summary: string;
@@ -64,7 +64,7 @@ export async function recordingAction(input: Record<string, unknown>) {
   switch (input.action) {
     case 'add': {
       const d = details(input);
-      const file = await getVideo(String(input.driveFileId ?? '')).catch((e) => { throw new EditError(e.message); });
+      const file = await getRecording(String(input.driveFileId ?? '')).catch((e) => { throw new EditError(e.message); });
       const slug = `${d.date}-${slugify(d.title)}`;
       const insert = (s: string) => env.DB.prepare(
         'INSERT INTO recordings (slug, title, date, speaker, passage, series, summary, drive_file_id, size) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id',
@@ -84,7 +84,7 @@ export async function recordingAction(input: Record<string, unknown>) {
     case 'copy': return startCopy((await byId(input.id)).id);
     case 'publish': {
       const r = await byId(input.id);
-      if (r.video !== 'ready') throw new EditError('Wait until the video has finished copying.', 409);
+      if (r.video !== 'ready') throw new EditError('Wait until the recording has finished copying.', 409);
       await env.DB.prepare('UPDATE recordings SET published = 1 WHERE id = ?').bind(r.id).run();
       return;
     }
