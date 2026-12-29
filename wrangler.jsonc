@@ -8,7 +8,7 @@
   "assets": { "directory": "./dist", "binding": "ASSETS" },
   // Words, recordings list and edit history. Create it, then paste its id here (README, step 1).
   "d1_databases": [
-    { "binding": "DB", "database_name": "calvary-galway", "database_id": "PASTE_DATABASE_ID", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "calvary-galway", "database_id": "ef03eb60-9a43-43f1-8fbb-cf3e462f9c98", "migrations_dir": "migrations" }
   ],
   // The videos themselves. Private bucket: the site serves them at /media/.
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "calvary-galway-media" }],
