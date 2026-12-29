@@ -13,11 +13,54 @@ export const niceDate = (iso: string, weekday = false) =>
 
 export async function publicRecordings(): Promise<Recording[]> {
   try {
-    return (await env.DB.prepare("SELECT * FROM recordings WHERE published = 1 AND video = 'ready' ORDER BY date DESC, id DESC LIMIT 200").all<Recording>()).results;
+    return (await env.DB.prepare("SELECT * FROM recordings WHERE published = 1 AND video = 'ready' ORDER BY date DESC, id DESC LIMIT 1000").all<Recording>()).results;
   } catch (err) {
     console.error('recordings unavailable', err);
     return [];
   }
+}
+
+const BOOKS = ('genesis exodus leviticus numbers deuteronomy joshua judges ruth 1samuel 2samuel 1kings 2kings 1chronicles 2chronicles ezra '
+  + 'nehemiah esther job psalms proverbs ecclesiastes songofsongs isaiah jeremiah lamentations ezekiel daniel hosea joel amos obadiah jonah '
+  + 'micah nahum habakkuk zephaniah haggai zechariah malachi matthew mark luke john acts romans 1corinthians 2corinthians galatians ephesians '
+  + 'philippians colossians 1thessalonians 2thessalonians 1timothy 2timothy titus philemon hebrews james 1peter 2peter 1john 2john 3john jude revelation').split(' ');
+
+/** Where a passage such as "Hebrews 9:15-22" or "1 John 2" falls in the Bible, as [book, chapter, verse]. */
+function place(passage: string): [number, number, number] | undefined {
+  const m = /^\s*((?:[1-3]\s*)?[a-z][a-z .]*?)\.?\s*(\d+)(?:\s*[:.v]\s*(\d+))?/i.exec(passage);
+  if (!m) return;
+  const name = m[1].toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^songofsolomon$/, 'songofsongs').replace(/^psalm$/, 'psalms');
+  const book = name.length >= 3 ? BOOKS.findIndex((b) => b.startsWith(name)) : -1;
+  return [book < 0 ? 99 : book, Number(m[2]), Number(m[3] ?? 0)];
+}
+
+/** Bible order: book, chapter, verse. Messages without a passage go last, oldest first. */
+export function bibleOrder(list: Recording[]): Recording[] {
+  const key = new Map(list.map((r) => [r, place(r.passage) ?? [100, 0, 0]]));
+  return [...list].sort((a, b) => {
+    const [x, y] = [key.get(a)!, key.get(b)!];
+    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || a.date.localeCompare(b.date) || a.id - b.id;
+  });
+}
+
+/** The address of a series page. Messages with no series are under "other". */
+export const seriesSlug = (series: string) => (series.trim() ? slugify(series) : 'other');
+
+export interface Series { slug: string; name: string; messages: Recording[]; first: string; last: string }
+
+/** Every series, the one with the newest message first. Messages come newest first, as publicRecordings gives them. */
+export function groupSeries(list: Recording[]): Series[] {
+  const groups = new Map<string, Series>();
+  for (const r of list) {
+    const slug = seriesSlug(r.series);
+    const g = groups.get(slug) ?? { slug, name: r.series.trim(), messages: [], first: r.date, last: r.date };
+    g.messages.push(r);
+    if (r.date < g.first) g.first = r.date;
+    if (r.date > g.last) g.last = r.date;
+    groups.set(slug, g);
+  }
+  // "Other messages" goes last whatever its dates.
+  return [...groups.values()].sort((a, b) => Number(a.slug === 'other') - Number(b.slug === 'other') || b.last.localeCompare(a.last));
 }
 
 /** Editors can also see drafts. */

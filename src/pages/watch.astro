@@ -1,10 +1,13 @@
 ---
 import Page from '../layouts/Page.astro';
-import { isAudio } from '../lib/drive';
-import { niceDate, publicRecordings } from '../lib/recordings';
+import MessageList from '../components/MessageList.astro';
+import { groupSeries, publicRecordings } from '../lib/recordings';
 const { content: { watch, site }, edit } = Astro.locals;
 const e = edit('watch');
 const recordings = await publicRecordings();
+const series = groupSeries(recordings);
+const month = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-IE', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const span = (a: string, b: string) => (month(a) === month(b) ? month(a) : `${month(a)} to ${month(b)}`);
 ---
 <Page title={watch.title} edit={e('title')} description="Watch Calvary Galway live every Sunday at 11 am, or catch up on past messages.">
   <section class="band wrap split">
@@ -16,20 +19,37 @@ const recordings = await publicRecordings();
   </section>
   <section class="deep band">
     <div class="wrap split">
-      <h2 {...e('pastTitle')}>{watch.pastTitle}</h2>
       {recordings.length > 0 ? (
-        <ul class="rows">
-          {recordings.map((r) => (
-            <li><h3><a href={`/sermons/${r.slug}`}>{r.title}</a></h3><p>{[r.passage, r.speaker, niceDate(r.date), isAudio(r.r2_key) && 'audio'].filter(Boolean).join(', ')}</p></li>
-          ))}
-        </ul>
+        <>
+          <h2 {...e('latestTitle')}>{watch.latestTitle}</h2>
+          <MessageList messages={recordings.slice(0, 5)} series />
+        </>
       ) : (
-        <div class="lede">
-          <p {...e('past')}>{watch.past}</p>
-          <div class="actions"><a class="button light" href={site.facebookVideosUrl}>See past messages</a></div>
-        </div>
+        <>
+          <h2 {...e('pastTitle')}>{watch.pastTitle}</h2>
+          <div class="lede">
+            <p {...e('past')}>{watch.past}</p>
+            <div class="actions"><a class="button light" href={site.facebookVideosUrl}>See past messages</a></div>
+          </div>
+        </>
       )}
     </div>
   </section>
+  {series.length > 0 && (
+    <section class="band wrap split">
+      <div>
+        <h2 {...e('seriesTitle')}>{watch.seriesTitle}</h2>
+        <p {...e('seriesIntro')}>{watch.seriesIntro}</p>
+      </div>
+      <ul class="rows">
+        {series.map((s) => (
+          <li>
+            <h3><a href={`/series/${s.slug}`}>{s.slug === 'other' ? watch.otherTitle : s.name}</a></h3>
+            <p>{s.messages.length === 1 ? '1 message' : `${s.messages.length} messages`}, {span(s.first, s.last)}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </Page>
 <style>.deep .rows > li { border-color: #ffffff30; }</style>

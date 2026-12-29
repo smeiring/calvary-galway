@@ -1,0 +1,11 @@
+---
+import { isAudio } from '../lib/drive';
+import { niceDate, type Recording } from '../lib/recordings';
+interface Props { messages: Recording[]; series?: boolean }
+const { messages, series } = Astro.props;
+---
+<ul class="rows">
+  {messages.map((r) => (
+    <li><h3><a href={`/sermons/${r.slug}`}>{r.title}</a></h3><p>{[r.title !== r.passage && r.passage, r.speaker, series && r.series, niceDate(r.date), isAudio(r.r2_key) && 'audio'].filter(Boolean).join(', ')}</p></li>
+  ))}
+</ul>

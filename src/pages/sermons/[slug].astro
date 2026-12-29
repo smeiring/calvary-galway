@@ -1,10 +1,15 @@
 ---
 import Page from '../../layouts/Page.astro';
 import { isAudio } from '../../lib/drive';
-import { findRecording, niceDate } from '../../lib/recordings';
+import { bibleOrder, findRecording, niceDate, publicRecordings, seriesSlug } from '../../lib/recordings';
 const r = await findRecording(Astro.params.slug!, !!Astro.locals.user);
 if (!r) return Astro.rewrite('/404');
 const date = niceDate(r.date, true);
+// The messages either side of this one in its series, in Bible order.
+const series = r.series.trim() && r.published ? bibleOrder((await publicRecordings()).filter((x) => seriesSlug(x.series) === seriesSlug(r.series))) : [];
+const at = series.findIndex((x) => x.id === r.id);
+const [prev, next] = at < 0 ? [] : [series[at - 1], series[at + 1]];
+const who = [r.title !== r.passage && r.passage, r.speaker].filter(Boolean).join(', ');
 ---
 <Page title={r.title} description={r.summary || `${r.title}. A message from Calvary Galway, ${date}.`}>
   <article class="band wrap">
@@ -12,8 +17,14 @@ const date = niceDate(r.date, true);
     {isAudio(r.r2_key)
       ? <audio controls preload="metadata" src={`/media/${r.slug}`}></audio>
       : <video controls preload="metadata" playsinline src={`/media/${r.slug}`}></video>}
-    <p class="lede meta">{[r.passage, r.speaker, r.series].filter(Boolean).join(', ')}<br />{date}</p>
+    <p class="lede meta">{who}{who && r.series.trim() && ', '}{r.series.trim() && <a href={`/series/${seriesSlug(r.series)}`}>{r.series}</a>}<br />{date}</p>
     {r.summary && <p>{r.summary}</p>}
+    {(prev || next) && (
+      <nav class="steps" aria-label={`More from ${r.series}`}>
+        {prev && <a href={`/sermons/${prev.slug}`} rel="prev">Previous: {prev.title}</a>}
+        {next && <a href={`/sermons/${next.slug}`} rel="next">Next: {next.title}</a>}
+      </nav>
+    )}
     <p><a href="/watch">All messages</a></p>
   </article>
 </Page>
@@ -21,5 +32,7 @@ const date = niceDate(r.date, true);
   audio { display: block; width: 100%; }
   video { display: block; width: 100%; max-height: 80vh; aspect-ratio: 16 / 9; background: var(--deep); }
   .meta { margin-top: 1.5rem; }
+  .steps { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 2rem; margin-block: 2rem; }
+  .steps [rel=next] { margin-left: auto; }
   .draft { padding: 1rem; border: 1px solid var(--wine); max-width: none; }
 </style>

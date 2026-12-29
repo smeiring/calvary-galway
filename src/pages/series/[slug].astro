@@ -1,0 +1,19 @@
+---
+import Page from '../../layouts/Page.astro';
+import MessageList from '../../components/MessageList.astro';
+import { bibleOrder, groupSeries, publicRecordings } from '../../lib/recordings';
+const { content: { watch } } = Astro.locals;
+const s = groupSeries(await publicRecordings()).find((g) => g.slug === Astro.params.slug);
+if (!s) return Astro.rewrite('/404');
+const other = s.slug === 'other';
+const name = other ? watch.otherTitle : s.name;
+// A series runs in Bible order. Messages outside any series are newest first.
+const messages = other ? s.messages : bibleOrder(s.messages);
+---
+<Page title={name} description={`${name}: ${messages.length === 1 ? 'a message' : `${messages.length} messages`} from Calvary Galway.`}>
+  <section class="band wrap">
+    <MessageList messages={messages} />
+    <p class="back"><a href="/watch">All series</a></p>
+  </section>
+</Page>
+<style>.back { margin-top: 2rem; }</style>
