@@ -19,9 +19,9 @@ const { at = 'home' } = Astro.props;
   .light { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
   /* Where the beam crosses the horizon. */
   .home { --x: 74%; --y: 47%; }
-  .page { --x: 50%; --y: 52%; }
+  .page { --x: 80%; --y: 58%; }
   .center { --x: 50%; --y: 37%; }
-  @media (max-width: 47.99rem) { .home { --x: 84%; } }
+  @media (max-width: 47.99rem) { .home { --x: 84%; } .page { --x: 86%; } }
   .light span { position: absolute; display: block; }
 
   /* The dawn where the beam meets the horizon. */
