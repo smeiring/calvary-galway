@@ -6,17 +6,34 @@ export interface Recording {
   id: number; slug: string; title: string; date: string; speaker: string; passage: string; series: string; summary: string;
   published: number; drive_file_id: string; video: 'archived' | 'copying' | 'ready' | 'failed'; r2_key: string | null;
   size: number; copied: number; error: string; updated_at: string;
+  highlight_key: string | null; highlight_size: number;
+  /** 1 if there are teaching notes. Lists load this instead of the notes themselves. */
+  has_notes: number;
+  /** Only loaded for a single message. */
+  notes?: string;
 }
 
+/** The full recording is on Cloudflare and can be played. */
+export const hasAudio = (r: Pick<Recording, 'video' | 'r2_key'>) => r.video === 'ready' && !!r.r2_key;
+/** Notes or a highlight stand in for a recording that was lost. */
+export const hasContent = (r: Recording) => hasAudio(r) || !!r.has_notes || !!r.highlight_key;
+/** Added from the editor with notes only: there is nothing in Drive to copy. */
+export const notesOnly = (r: Pick<Recording, 'drive_file_id'>) => r.drive_file_id.startsWith('notes:');
+/** What a message has, for lists: "audio", "audio and notes", "notes and highlight" and so on. */
+export const formats = (r: Recording) =>
+  [hasAudio(r) && 'audio', !!r.has_notes && 'notes', !hasAudio(r) && !!r.highlight_key && 'highlight'].filter(Boolean).join(' and ');
+
 // The columns the lists need.
-const LIST = 'id, slug, title, date, speaker, passage, series, summary, published, drive_file_id, video, r2_key, size, copied, error, updated_at';
+const LIST = "id, slug, title, date, speaker, passage, series, summary, published, drive_file_id, video, r2_key, size, copied, error, updated_at, highlight_key, highlight_size, notes != '' AS has_notes";
+// Public: published, with a recording, notes or a highlight to show.
+const PUBLIC = "published = 1 AND (video = 'ready' OR notes != '' OR highlight_key IS NOT NULL)";
 
 export const niceDate = (iso: string, weekday = false) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-IE', { ...(weekday && { weekday: 'long' }), day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 export async function publicRecordings(): Promise<Recording[]> {
   try {
-    return (await env.DB.prepare(`SELECT ${LIST} FROM recordings WHERE published = 1 AND video = 'ready' ORDER BY date DESC, id DESC LIMIT 2000`).all<Recording>()).results;
+    return (await env.DB.prepare(`SELECT ${LIST} FROM recordings WHERE ${PUBLIC} ORDER BY date DESC, id DESC LIMIT 2000`).all<Recording>()).results;
   } catch (err) {
     console.error('recordings unavailable', err);
     return [];
@@ -104,18 +121,26 @@ export function groupSeries(list: Recording[]): Series[] {
 
 /** Editors can also see drafts. */
 export async function findRecording(slug: string, editor: boolean) {
-  const r = await env.DB.prepare('SELECT * FROM recordings WHERE slug = ?').bind(slug).first<Recording>();
-  return r && r.video === 'ready' && r.r2_key && (r.published || editor) ? r : null;
+  const r = await env.DB.prepare("SELECT *, notes != '' AS has_notes FROM recordings WHERE slug = ?").bind(slug).first<Recording>();
+  return r && hasContent(r) && (r.published || editor) ? r : null;
 }
 
 export const allRecordings = async () =>
   (await env.DB.prepare(`SELECT ${LIST} FROM recordings ORDER BY date DESC, id DESC LIMIT 2000`).all<Recording>()).results;
 
+/** One message with its notes, for the notes editor. */
+export const recordingById = (id: unknown) =>
+  env.DB.prepare("SELECT *, notes != '' AS has_notes FROM recordings WHERE id = ?").bind(Number(id)).first<Recording>();
+
 const byId = async (id: unknown) => {
-  const r = await env.DB.prepare('SELECT * FROM recordings WHERE id = ?').bind(Number(id)).first<Recording>();
+  const r = await recordingById(id);
   if (!r) throw new EditError('That recording no longer exists.', 404);
   return r;
 };
+
+const NOTES_MAX = 60_000;
+const notesText = (input: Record<string, unknown>) =>
+  typeof input.notes === 'string' ? input.notes.replace(/[\u0000-\u0008\u000b-\u001f\u007f]+/g, '').trim().slice(0, NOTES_MAX) : '';
 
 function details(input: Record<string, unknown>) {
   const text = (k: string, max: number) => (typeof input[k] === 'string' ? (input[k] as string).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, max) : '');
@@ -163,10 +188,30 @@ export async function recordingAction(input: Record<string, unknown>) {
         .bind(d.title, d.date, d.speaker, d.passage, d.series, d.summary, r.id).run();
       return;
     }
-    case 'copy': return startCopy((await byId(input.id)).id);
+    case 'addNotes': {
+      // A Sunday whose recording was lost: the details and the notes, and nothing in Drive.
+      const d = details(input);
+      const notes = notesText(input);
+      if (!notes) throw new EditError('Paste the teaching notes.');
+      const slug = `${d.date}-${slugify(d.title)}`;
+      const taken = await env.DB.prepare('SELECT 1 FROM recordings WHERE slug = ?').bind(slug).first();
+      await env.DB.prepare('INSERT INTO recordings (slug, title, date, speaker, passage, series, summary, notes, drive_file_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(taken ? `${slug}-${crypto.randomUUID().slice(0, 4)}` : slug, d.title, d.date, d.speaker, d.passage, d.series, d.summary, notes, `notes:${crypto.randomUUID()}`).run();
+      return;
+    }
+    case 'notes': {
+      const r = await byId(input.id);
+      await env.DB.prepare('UPDATE recordings SET notes = ? WHERE id = ?').bind(notesText(input), r.id).run();
+      return;
+    }
+    case 'copy': {
+      const r = await byId(input.id);
+      if (notesOnly(r)) throw new EditError('This message has notes only. There is no recording in Drive to copy.', 409);
+      return startCopy(r.id);
+    }
     case 'publish': {
       const r = await byId(input.id);
-      if (r.video !== 'ready') throw new EditError('Wait until the recording has finished copying.', 409);
+      if (!hasContent(r)) throw new EditError(r.video === 'copying' ? 'Wait until the recording has finished copying.' : 'Add the recording or the teaching notes first.', 409);
       await env.DB.prepare('UPDATE recordings SET published = 1 WHERE id = ?').bind(r.id).run();
       return;
     }

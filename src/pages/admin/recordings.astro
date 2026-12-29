@@ -1,10 +1,11 @@
 ---
 import Admin from '../../layouts/Admin.astro';
 import { browse, isAudio, playable, type DriveFile, type Folder } from '../../lib/drive';
-import { allRecordings, niceDate } from '../../lib/recordings';
+import { allRecordings, hasContent, niceDate, notesOnly } from '../../lib/recordings';
 
 const recordings = await allRecordings();
 const known = new Set(recordings.map((r) => r.drive_file_id));
+const stuff = (r: (typeof recordings)[number]) => [r.has_notes && 'notes', r.highlight_key && 'a highlight'].filter(Boolean).join(' and ');
 const page = Astro.url.searchParams.get('page') ?? undefined;
 const folderId = Astro.url.searchParams.get('folder') ?? undefined;
 let files: DriveFile[] = [];
@@ -44,7 +45,9 @@ const series = path.length > 1 ? path[path.length - 1].name : '';
 const here = path[path.length - 1];
 const open = (f: Folder) => (f.id === path[0]?.id ? '/admin/recordings' : `/admin/recordings?folder=${encodeURIComponent(f.id)}`);
 const state = (r: (typeof recordings)[number]) =>
-  r.video === 'copying' ? `Copying: ${r.size ? Math.floor((r.copied / r.size) * 100) : 0}%`
+  notesOnly(r) || (r.video === 'archived' && (r.has_notes || r.highlight_key))
+    ? `No recording, ${stuff(r) || 'no notes yet'}. ${r.published ? 'On the website' : hasContent(r) ? 'Check it, then publish.' : 'Add the notes, then publish.'}`
+  : r.video === 'copying' ? `Copying: ${r.size ? Math.floor((r.copied / r.size) * 100) : 0}%`
   : r.video === 'failed' ? `Copy failed. ${r.error}`
   : r.video === 'archived' ? 'In Google Drive only'
   : r.published ? 'On the website' : 'Copied. Check it, then publish.';
@@ -88,6 +91,7 @@ const state = (r: (typeof recordings)[number]) =>
   {next && <p><a href={`/admin/recordings?${new URLSearchParams({ ...(folderId ? { folder: folderId } : {}), page: next })}`}>Older recordings in {here?.name}</a></p>}
 
   <h2>Added to the website</h2>
+  <p>Every message can have the pastor's teaching notes: choose “Notes” on it. For a Sunday whose recording was lost, <a href="/admin/notes">add the notes on their own</a>.</p>
   {!recordings.length && <p>None yet.</p>}
   <ul class="rows">
     {recordings.map((r) => (
@@ -95,9 +99,10 @@ const state = (r: (typeof recordings)[number]) =>
         <h3>{r.title}</h3>
         <p>{niceDate(r.date)}{r.speaker && `, ${r.speaker}`}. <strong class="state">{state(r)}</strong></p>
         <div class="tools">
-          {r.video === 'ready' && <a href={`/sermons/${r.slug}`}>{isAudio(r.r2_key) ? 'Listen' : 'Watch'}</a>}
-          {r.video === 'ready' && <button type="button" data-action={r.published ? 'unpublish' : 'publish'}>{r.published ? 'Take off the website' : 'Publish'}</button>}
-          {r.video !== 'ready' && r.video !== 'copying' && <button type="button" data-action="copy">{r.video === 'failed' ? 'Try again' : 'Copy from Drive'}</button>}
+          {hasContent(r) && <a href={`/sermons/${r.slug}`}>{r.video !== 'ready' ? 'View' : isAudio(r.r2_key) ? 'Listen' : 'Watch'}</a>}
+          <a href={`/admin/notes?id=${r.id}`}>{r.has_notes ? 'Edit notes' : 'Add notes'}</a>
+          {(hasContent(r) || r.published) && <button type="button" data-action={r.published ? 'unpublish' : 'publish'}>{r.published ? 'Take off the website' : 'Publish'}</button>}
+          {!notesOnly(r) && r.video !== 'ready' && r.video !== 'copying' && <button type="button" data-action="copy">{r.video === 'failed' ? 'Try again' : 'Copy from Drive'}</button>}
           {r.video === 'copying' && <button type="button" data-action="copy" class="stuck">Restart if stuck</button>}
           {r.video === 'ready' && <button type="button" data-action="archive" data-sure="Remove copy? Drive keeps it">Remove copy</button>}
         </div>

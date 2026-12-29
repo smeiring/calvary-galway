@@ -1,7 +1,8 @@
 ---
 import Page from '../../layouts/Page.astro';
 import { isAudio } from '../../lib/drive';
-import { bibleOrder, findRecording, niceDate, publicRecordings, seriesSlug } from '../../lib/recordings';
+import Notes from '../../components/Notes.astro';
+import { bibleOrder, findRecording, hasAudio, niceDate, publicRecordings, seriesSlug } from '../../lib/recordings';
 const r = await findRecording(Astro.params.slug!, !!Astro.locals.user);
 if (!r) return Astro.rewrite('/404');
 const date = niceDate(r.date, true);
@@ -14,9 +15,15 @@ const who = [r.title !== r.passage && r.passage, r.speaker].filter(Boolean).join
 <Page title={r.title} description={r.summary || `${r.title}. A message from Calvary Galway, ${date}.`}>
   <article class="band wrap">
     {!r.published && <p class="draft"><strong>Draft.</strong> Only signed-in editors can see this page. Publish it from <a href="/admin/recordings">Recordings</a>.</p>}
-    {isAudio(r.r2_key)
+    {hasAudio(r) ? (isAudio(r.r2_key)
       ? <audio controls preload="metadata" src={`/media/${r.slug}`}></audio>
-      : <video controls preload="metadata" playsinline src={`/media/${r.slug}`}></video>}
+      : <video controls preload="metadata" playsinline src={`/media/${r.slug}`}></video>
+    ) : (
+      <>
+        <p class="lost">The full recording of this service was lost. {r.has_notes ? (r.highlight_key ? 'Here are the teaching notes and a short highlight.' : 'Here are the teaching notes.') : 'Here is a short highlight.'}</p>
+        {r.highlight_key && <video class="highlight" controls preload="metadata" playsinline src={`/media/${r.slug}/highlight#t=1`}></video>}
+      </>
+    )}
     <p class="lede meta">{who}{who && r.series.trim() && ', '}{r.series.trim() && <a href={`/series/${seriesSlug(r.series)}`}>{r.series}</a>}<br />{date}</p>
     {r.summary && <p>{r.summary}</p>}
     {(prev || next) && (
@@ -25,13 +32,17 @@ const who = [r.title !== r.passage && r.passage, r.speaker].filter(Boolean).join
         {next && <a href={`/sermons/${next.slug}`} rel="next"><small>Next in {r.series}</small><strong>{next.title}</strong>{next.title !== next.passage && next.passage && <span>{next.passage}</span>}</a>}
       </nav>
     )}
-    <p><a href="/teachings#books">All teachings</a></p>
+    {r.notes && <Notes notes={r.notes} />}
+    <p class="all"><a href="/teachings#books">All teachings</a></p>
   </article>
 </Page>
 <style>
   audio { display: block; width: 100%; }
   video { display: block; width: 100%; max-height: 80vh; aspect-ratio: 16 / 9; background: var(--deep); }
   .meta { margin-top: 1.5rem; }
+  .lost { padding: 1rem 1.25rem; border-left: 3px solid var(--gold); background: #fff; max-width: 42rem; }
+  .highlight { margin-top: 1.25rem; max-width: 42rem; max-height: 70vh; aspect-ratio: auto; }
+  .all { margin-top: 2.5rem; }
   .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin-block: 2.5rem; max-width: none; }
   .steps a { display: flex; flex-direction: column; gap: .3rem; padding: 1.25rem 1.5rem; background: #fff; border: 1px solid var(--line); text-decoration: none; transition: border-color .3s, transform .3s var(--ease); }
   .steps a:hover { border-color: var(--gold); transform: translateY(-2px); }

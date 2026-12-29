@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Events from '../components/Events.astro';
 import Light from '../components/Light.astro';
 import { isAudio } from '../lib/drive';
+import { hasAudio } from '../lib/recordings';
 import { niceDate, publicRecordings, recentTeachings, seriesSlug } from '../lib/recordings';
 const { content: { home, site }, edit, list } = Astro.locals;
 const e = edit('home');
@@ -79,7 +80,7 @@ const roman = ['I', 'II', 'III', 'IV'];
   {latest && (
     <section class="band wrap split reveal">
       <div>
-        <p class="eyebrow"><span class="cross"></span>{isAudio(latest.r2_key) ? 'Listen' : 'Watch'}</p>
+        <p class="eyebrow"><span class="cross"></span>{!hasAudio(latest) ? 'Read' : isAudio(latest.r2_key) ? 'Listen' : 'Watch'}</p>
         <h2 {...e('latestTitle')}>{home.latestTitle}</h2>
       </div>
       <a class="latest" href={`/sermons/${latest.slug}`}>

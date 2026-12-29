@@ -1,0 +1,59 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { niceDate, recordingById } from '../../lib/recordings';
+
+// ?id=12 edits the notes of a message. Without it, the form adds a Sunday that has notes but no recording.
+const id = Astro.url.searchParams.get('id');
+const r = id ? await recordingById(id) : null;
+if (id && !r) return Astro.redirect('/admin/recordings');
+const q = (k: string) => Astro.url.searchParams.get(k) ?? '';
+const help = 'Plain text. Start a line with # for a heading, or with - for a bullet point. Leave a blank line between paragraphs.';
+---
+<Admin title={r ? `Notes: ${r.title}` : 'Add teaching notes'}>
+  <p role="status"></p>
+  {r ? (
+    <>
+      <p>{niceDate(r.date)}{r.passage && `, ${r.passage}`}. <a href={`/sermons/${r.slug}`}>View the page</a></p>
+      <form data-action="notes" data-done="/admin/recordings">
+        <input type="hidden" name="id" value={r.id} />
+        <label>Teaching notes <small>{help}</small><textarea name="notes" rows="24" maxlength="60000">{r.notes}</textarea></label>
+        <button class="button" type="submit">Save notes</button>
+      </form>
+      {!r.published && <p>This message is not on the website yet. Publish it from <a href="/admin/recordings">Recordings</a> when the notes are ready.</p>}
+    </>
+  ) : (
+    <>
+      <p>For a Sunday whose recording was lost. The page shows the notes, with a note that the recording is missing. It stays a draft until you publish it from <a href="/admin/recordings">Recordings</a>.</p>
+      <form data-action="addNotes" data-done="/admin/recordings">
+        <div class="fields">
+          <label>Title<input name="title" required maxlength="200" value={q('title')} /></label>
+          <label>Date<input name="date" type="date" required value={q('date')} /></label>
+          <label>Speaker <small>Leave empty for the pastor</small><input name="speaker" maxlength="100" /></label>
+          <label>Bible passage<input name="passage" maxlength="100" value={q('passage')} /></label>
+          <label>Series <small>The book, such as 1 Samuel</small><input name="series" maxlength="100" value={q('series')} /></label>
+          <label>Summary<textarea name="summary" rows="3" maxlength="1000"></textarea></label>
+          <label>Teaching notes <small>{help}</small><textarea name="notes" rows="20" maxlength="60000" required></textarea></label>
+        </div>
+        <button class="button" type="submit">Save as draft</button>
+      </form>
+    </>
+  )}
+</Admin>
+<script>
+  import { post } from '../../lib/admin-client';
+  const status = document.querySelector('.admin [role=status]')!;
+  document.querySelectorAll<HTMLFormElement>('form[data-action]').forEach((form) => form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const button = form.querySelector('button')!;
+    button.disabled = true;
+    const error = await post('/api/admin/recordings', { action: form.dataset.action, ...Object.fromEntries(new FormData(form)) });
+    if (!error) { location.href = form.dataset.done!; return; }
+    status.textContent = error;
+    status.scrollIntoView({ block: 'center' });
+    button.disabled = false;
+  }));
+</script>
+<style>
+  textarea[name=notes] { font-family: var(--body); line-height: 1.6; }
+  form { margin-top: 1.5rem; }
+</style>

@@ -1,0 +1,18 @@
+---
+import { noteBlocks } from '../lib/notes';
+interface Props { notes: string }
+const blocks = noteBlocks(Astro.props.notes);
+---
+{blocks.length > 0 && (
+  <section class="notes" aria-labelledby="notes">
+    <h2 id="notes">Teaching notes</h2>
+    {blocks.map((b) => b.kind === 'heading' ? <h3>{b.text}</h3> : b.kind === 'list' ? <ul>{b.items.map((i) => <li>{i}</li>)}</ul> : <p>{b.text}</p>)}
+  </section>
+)}
+<style>
+  .notes { margin-top: 3rem; padding-top: 2.5rem; border-top: 1px solid var(--line); max-width: 42rem; }
+  h3 { margin: 2rem 0 .25rem; font: 400 1.45rem/1.25 var(--display); }
+  p { margin-top: 1rem; white-space: pre-line; line-height: 1.75; }
+  ul { margin: 1rem 0 0; padding-left: 1.25rem; line-height: 1.7; }
+  li + li { margin-top: .35rem; }
+</style>

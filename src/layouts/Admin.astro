@@ -7,7 +7,7 @@ const here = Astro.url.pathname;
 <Base {title} plain>
   <div class="wrap admin">
     <nav aria-label="Admin">
-      {[['/admin', 'Edit pages'], ['/admin/recordings', 'Recordings'], ['/admin/details', 'Church details'], ['/admin/history', 'History']].map(([h, l]) => <a href={h} aria-current={here === h ? 'page' : undefined}>{l}</a>)}
+      {[['/admin', 'Edit pages'], ['/admin/recordings', 'Recordings'], ['/admin/notes', 'Add notes'], ['/admin/details', 'Church details'], ['/admin/history', 'History']].map(([h, l]) => <a href={h} aria-current={here === h ? 'page' : undefined}>{l}</a>)}
       <form method="post" action="/api/auth/sign-out"><button type="submit">Sign out</button></form>
     </nav>
     <h1>{title}</h1>
