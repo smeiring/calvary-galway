@@ -44,8 +44,8 @@ const { at = 'home' } = Astro.props;
   }
   .beam {
     left: var(--x); top: 0; bottom: 0; width: 1px; margin-left: -.5px;
-    /* Longer above the horizon than below, as a cross is. */
-    background: linear-gradient(transparent 2%, #f4dfbd40 14%, #fff9ee var(--y), #f4dfbd59 calc(var(--y) + 22%), transparent calc(var(--y) + 42%));
+    /* Brightest at the horizon. Every stop is measured from it, so they stay in order wherever the horizon sits. */
+    background: linear-gradient(transparent, #f4dfbd40 calc(var(--y) * .45), #fff9ee var(--y), #f4dfbd59 calc(var(--y) + 22%), transparent calc(var(--y) + 42%));
     filter: drop-shadow(0 0 6px #f4dfbdaa);
     transform-origin: top; animation: down 2s var(--ease) .1s both;
   }
