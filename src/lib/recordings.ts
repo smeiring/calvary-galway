@@ -57,10 +57,10 @@ export function byBook(list: Recording[]): { books: { name: string; messages: Re
   return { books, other };
 }
 
-/** The newest message, but only if it was preached in the last two months. */
-export function recentLatest(list: Recording[]): Recording | undefined {
+/** The messages preached in the last two months, newest first, at most eight. The list comes newest first. */
+export function recentTeachings(list: Recording[], max = 8): Recording[] {
   const cutoff = new Date(Date.now() - 61 * 86_400_000).toISOString().slice(0, 10);
-  return list[0] && list[0].date >= cutoff ? list[0] : undefined;
+  return list.filter((r) => r.date >= cutoff).slice(0, max);
 }
 
 /** Bible order: book, chapter, verse. Messages without a passage go last, oldest first. */
