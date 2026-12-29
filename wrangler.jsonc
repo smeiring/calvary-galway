@@ -20,8 +20,8 @@
   },
   "observability": { "enabled": true }
 
-  // Turn on once calvarygalway.com is on Cloudflare (README, "Contact form"):
-  // , "send_email": [{ "name": "EMAIL", "destination_address": "info@calvarygalway.com" }]
+  // Contact form messages. Only ever sent to this one verified address.
+  , "send_email": [{ "name": "EMAIL", "destination_address": "info@calvarygalway.com" }]
 
   // The live addresses. Cloudflare makes their DNS records and certificates.
   , "routes": [
