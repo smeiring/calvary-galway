@@ -2,7 +2,7 @@
 import { env } from 'cloudflare:workers';
 import Admin from '../../layouts/Admin.astro';
 const { versions } = Astro.locals;
-const names: Record<string, string> = { site: 'Church details', home: 'Home', about: 'About us', 'this-week': 'This week', ministries: 'Ministries', watch: 'Watch', give: 'Give', links: 'Links' };
+const names: Record<string, string> = { site: 'Church details', home: 'Home', about: 'About us', 'this-week': 'This week', ministries: 'Ministries', watch: 'Teachings', give: 'Give', links: 'Links' };
 const { results } = await env.DB.prepare('SELECT file, version, saved_by, saved_at FROM content_history ORDER BY saved_at DESC, version DESC LIMIT 100').all<{ file: string; version: number; saved_by: string; saved_at: string }>();
 const when = (s: string) => new Date(`${s.replace(' ', 'T')}Z`).toLocaleString('en-IE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Dublin' });
 ---

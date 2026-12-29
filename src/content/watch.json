@@ -1,11 +1,14 @@
 {
-  "title": "Watch",
+  "title": "Teachings",
   "liveTitle": "Live every Sunday at 11 am",
   "live": "The service is streamed on Facebook from the Galway Bay Hotel.",
   "pastTitle": "Past messages",
-  "latestTitle": "Latest messages",
-  "seriesTitle": "Series",
-  "seriesIntro": "Each series in Bible order, from the first passage to the last.",
+  "latestTitle": "Latest teaching",
   "otherTitle": "Other messages",
-  "past": "Recordings from past weeks are on our Facebook page."
+  "past": "Recordings from past weeks are on our Facebook page.",
+  "booksTitle": "Teaching by book of the Bible",
+  "booksIntro": "Open a book to see its teachings in order. Books in grey have no recordings yet.",
+  "oldTitle": "Old Testament",
+  "newTitle": "New Testament",
+  "unplacedTitle": "Topical studies and guest teachers"
 }

@@ -14,7 +14,7 @@ const canonical = new URL(path, Astro.site);
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Church in Salthill, Galway`;
 const nav = [
   ['/about', 'About'], ['/this-week', 'This week'], ['/ministries', 'Ministries'],
-  ['/watch', 'Watch'], ['/contact', 'Contact'], ['/give', 'Give'],
+  ['/teachings', 'Teachings'], ['/contact', 'Contact'], ['/give', 'Give'],
 ];
 const church = {
   '@context': 'https://schema.org', '@type': 'Church', name: site.name, url: Astro.site?.href,

@@ -13,7 +13,7 @@ const OLD: Record<string, string> = {
   '/about-us.html': '/about', '/contact.html': '/contact', '/give.html': '/give', '/links.html': '/links',
   '/ministries.html': '/ministries', '/get-involved.html': '/ministries', '/outreach.html': '/ministries#outreach',
   '/small-groups.html': '/ministries#groups', '/worship.html': '/ministries#sundays', '/this-week.html': '/this-week',
-  '/watch-live.html': '/watch', '/social-media.html': '/contact',
+  '/watch-live.html': '/teachings', '/watch': '/teachings', '/social-media.html': '/contact',
 };
 
 const json = (status: number, error: string) => Response.json({ error }, { status, headers: { 'cache-control': 'no-store' } });

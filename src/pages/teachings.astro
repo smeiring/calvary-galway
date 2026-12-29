@@ -1,0 +1,105 @@
+---
+import Page from '../layouts/Page.astro';
+import MessageList from '../components/MessageList.astro';
+import { byBook, groupSeries, NEW_TESTAMENT, publicRecordings, recentLatest } from '../lib/recordings';
+const { content: { watch, site }, edit } = Astro.locals;
+const e = edit('watch');
+const recordings = await publicRecordings();
+const latest = recentLatest(recordings);
+const { books, other } = byBook(recordings);
+const testaments = [
+  { key: 'oldTitle', title: watch.oldTitle, books: books.slice(0, NEW_TESTAMENT) },
+  { key: 'newTitle', title: watch.newTitle, books: books.slice(NEW_TESTAMENT) },
+] as const;
+const otherGroups = groupSeries(other);
+const count = (n: number) => (n === 1 ? '1 message' : `${n} messages`);
+---
+<Page title={watch.title} edit={e('title')} description="Teaching from Calvary Galway by book of the Bible, and the Sunday service live at 11 am.">
+  <section class="band wrap split">
+    <h2 {...e('liveTitle')}>{watch.liveTitle}</h2>
+    <div class="lede">
+      <p {...e('live')}>{watch.live}</p>
+      <div class="actions"><a class="button" href={site.facebookUrl}>Watch live on Facebook</a></div>
+    </div>
+  </section>
+  {latest && (
+    <section class="deep band">
+      <div class="wrap split">
+        <h2 {...e('latestTitle')}>{watch.latestTitle}</h2>
+        <MessageList messages={[latest]} series />
+      </div>
+    </section>
+  )}
+  {recordings.length === 0 ? (
+    <section class="deep band">
+      <div class="wrap split">
+        <h2 {...e('pastTitle')}>{watch.pastTitle}</h2>
+        <div class="lede">
+          <p {...e('past')}>{watch.past}</p>
+          <div class="actions"><a class="button light" href={site.facebookVideosUrl}>See past messages</a></div>
+        </div>
+      </div>
+    </section>
+  ) : (
+    <>
+      <section class="band wrap" id="books">
+        <h2 {...e('booksTitle')}>{watch.booksTitle}</h2>
+        <p class="intro" {...e('booksIntro')}>{watch.booksIntro}</p>
+        {testaments.map((t) => (
+          <div class="testament">
+            <h3 {...e(t.key)}>{t.title}</h3>
+            <ul class="books">
+              {t.books.map((b) => b.messages.length ? (
+                <li class="has">
+                  <details>
+                    <summary><span>{b.name}</span><small>{b.messages.length}</small></summary>
+                    <MessageList messages={b.messages} />
+                  </details>
+                </li>
+              ) : (
+                <li class="none" aria-label={`${b.name}, no recordings yet`}>{b.name}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+      {otherGroups.length > 0 && (
+        <section class="band wrap">
+          <h2 {...e('unplacedTitle')}>{watch.unplacedTitle}</h2>
+          <ul class="books wide">
+            {otherGroups.map((g) => (
+              <li class="has">
+                <details>
+                  <summary><span>{g.slug === 'other' ? watch.otherTitle : g.name}</span><small>{count(g.messages.length)}</small></summary>
+                  <MessageList messages={g.messages} />
+                </details>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  )}
+</Page>
+<style>
+  .deep .rows > li { border-color: #ffffff30; }
+  .split + #books { padding-top: 0; }
+  .intro { margin-top: 1rem; color: var(--muted); max-width: 40rem; }
+  .testament { margin-top: clamp(2rem, 4vw, 3rem); }
+  .testament h3 { font: 600 .8125rem/1 var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }
+
+  /* Every book in a grid. A book that is opened takes the full width, so its messages have room. */
+  .books { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); border-top: 1px solid var(--line); }
+  .books.wide { grid-template-columns: 1fr; margin-top: 1.5rem; }
+  .books > li { border-bottom: 1px solid var(--line); }
+  .books > li:has(details[open]) { grid-column: 1 / -1; }
+  .none { padding: .8rem .25rem; color: color-mix(in srgb, var(--ink) 34%, transparent); }
+  summary { display: flex; align-items: baseline; gap: .6rem; padding: .8rem 1rem .8rem .25rem; cursor: pointer; list-style: none; font-weight: 600; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: '+'; flex: none; width: 1rem; color: var(--wine); font-weight: 700; }
+  details[open] > summary::before { content: '\2212'; }
+  summary small { margin-left: auto; min-width: 1.75rem; padding: .1rem .5rem; border-radius: 1rem; background: var(--shell); color: var(--ink); font-size: .8125rem; font-weight: 600; text-align: center; }
+  summary:hover span { color: var(--wine); }
+  details[open] > summary { color: var(--wine); }
+  details > :global(.rows) { margin: 0 0 1.25rem 1.6rem; }
+</style>

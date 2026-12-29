@@ -34,6 +34,35 @@ function place(passage: string): [number, number, number] | undefined {
   return [book < 0 ? 99 : book, Number(m[2]), Number(m[3] ?? 0)];
 }
 
+export const BOOK_NAMES = ['Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy', 'Joshua', 'Judges', 'Ruth', '1 Samuel', '2 Samuel', '1 Kings', '2 Kings',
+  '1 Chronicles', '2 Chronicles', 'Ezra', 'Nehemiah', 'Esther', 'Job', 'Psalms', 'Proverbs', 'Ecclesiastes', 'Song of Songs', 'Isaiah', 'Jeremiah',
+  'Lamentations', 'Ezekiel', 'Daniel', 'Hosea', 'Joel', 'Amos', 'Obadiah', 'Jonah', 'Micah', 'Nahum', 'Habakkuk', 'Zephaniah', 'Haggai', 'Zechariah',
+  'Malachi', 'Matthew', 'Mark', 'Luke', 'John', 'Acts', 'Romans', '1 Corinthians', '2 Corinthians', 'Galatians', 'Ephesians', 'Philippians', 'Colossians',
+  '1 Thessalonians', '2 Thessalonians', '1 Timothy', '2 Timothy', 'Titus', 'Philemon', 'Hebrews', 'James', '1 Peter', '2 Peter', '1 John', '2 John',
+  '3 John', 'Jude', 'Revelation'];
+/** Matthew is the first book of the New Testament. */
+export const NEW_TESTAMENT = 39;
+
+/** Every book of the Bible with its messages in Bible order, and the messages that have no passage. */
+export function byBook(list: Recording[]): { books: { name: string; messages: Recording[] }[]; other: Recording[] } {
+  const books = BOOK_NAMES.map((name) => ({ name, messages: [] as Recording[] }));
+  const other: Recording[] = [];
+  for (const r of bibleOrder(list)) {
+    // A passage with no chapter, such as "Joshua", goes by its series name instead.
+    const at = [place(r.passage)?.[0], BOOK_NAMES.indexOf(r.series.trim()), BOOK_NAMES.indexOf(r.passage.trim())].find((i) => i !== undefined && i >= 0 && i < 99);
+    // A message with no chapter, such as an introduction to the book, goes first.
+    if (at !== undefined && books[at]) books[at].messages[place(r.passage) ? 'push' : 'unshift'](r);
+    else other.push(r);
+  }
+  return { books, other };
+}
+
+/** The newest message, but only if it was preached in the last two months. */
+export function recentLatest(list: Recording[]): Recording | undefined {
+  const cutoff = new Date(Date.now() - 61 * 86_400_000).toISOString().slice(0, 10);
+  return list[0] && list[0].date >= cutoff ? list[0] : undefined;
+}
+
 /** Bible order: book, chapter, verse. Messages without a passage go last, oldest first. */
 export function bibleOrder(list: Recording[]): Recording[] {
   const key = new Map(list.map((r) => [r, place(r.passage) ?? [100, 0, 0]]));

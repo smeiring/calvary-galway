@@ -3,10 +3,11 @@ import Base from '../layouts/Base.astro';
 import Events from '../components/Events.astro';
 import Light from '../components/Light.astro';
 import { isAudio } from '../lib/drive';
-import { niceDate, publicRecordings, seriesSlug } from '../lib/recordings';
+import { niceDate, publicRecordings, recentLatest, seriesSlug } from '../lib/recordings';
 const { content: { home, site }, edit, list } = Astro.locals;
 const e = edit('home');
-const latest = (await publicRecordings())[0];
+const recordings = await publicRecordings();
+const latest = recentLatest(recordings);
 const roman = ['I', 'II', 'III', 'IV'];
 ---
 <Base>
@@ -19,7 +20,7 @@ const roman = ['I', 'II', 'III', 'IV'];
       <p class="line" {...e('heroLine')}>{home.heroLine}</p>
       <div class="actions">
         <a class="button" href="/contact" {...e('visitText')}>{home.visitText}</a>
-        <a class="button plain" href="/watch" {...e('watchText')}>{home.watchText}</a>
+        <a class="button plain" href="/teachings" {...e('watchText')}>{home.watchText}</a>
       </div>
     </div>
     <div class="strip wrap">
@@ -89,8 +90,23 @@ const roman = ['I', 'II', 'III', 'IV'];
       </a>
       <p class="more">
         {latest.series.trim() && <><a href={`/series/${seriesSlug(latest.series)}`}>More from {latest.series}</a><span aria-hidden="true"> · </span></>}
-        <a href="/watch">All messages</a>
+        <a href="/teachings#books">All teachings</a>
       </p>
+    </section>
+  )}
+  {!latest && recordings.length > 0 && (
+    <section class="band wrap split reveal">
+      <div>
+        <p class="eyebrow"><span class="cross"></span>Listen</p>
+        <h2 {...e('archiveTitle')}>{home.archiveTitle}</h2>
+      </div>
+      <a class="latest" href="/teachings#books">
+        <span class="play" aria-hidden="true"></span>
+        <span>
+          <strong>{recordings.length} messages</strong>
+          <span {...e('archiveText')}>{home.archiveText}</span>
+        </span>
+      </a>
     </section>
   )}
 
