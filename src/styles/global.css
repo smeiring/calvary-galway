@@ -1,43 +1,60 @@
 :root {
-  --deep: #102a30;      /* the header and footer teal of the current site */
+  --night: #0b1e24;     /* the sky before dawn, header and footer */
+  --deep: #102a30;      /* the teal of the old site */
   --water: #1d4450;
-  --foam: #eef0ea;
-  --ink: #16282c;
-  --wine: #7b1f2b;
-  --shell: #e8b49c;     /* the salmon underline of the current nav */
-  --line: #c9d0c9;
+  --foam: #f2f1eb;
+  --ink: #15272b;
+  --muted: #4c5f62;
+  --wine: #7b1f2b;      /* the blood of the cross */
+  --shell: #e8b49c;
+  --dawn: #f4dfbd;      /* the light on the water */
+  --gold: #b58d55;
+  --line: #cfd3cb;
   --display: 'Fraunces Variable', Georgia, serif;
   --body: 'Karla Variable', system-ui, sans-serif;
   --gutter: clamp(1.25rem, 5vw, 4rem);
-  --gap: clamp(3.5rem, 9vw, 7rem);
+  --gap: clamp(4rem, 10vw, 8rem);
+  --ease: cubic-bezier(.2, .7, .1, 1);
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--foam); color: var(--ink); font: 400 1.125rem/1.6 var(--body); overflow-x: clip; }
-h1, h2, h3 { font-family: var(--display); font-weight: 340; line-height: 1.1; margin: 0; text-wrap: balance; letter-spacing: -0.015em; }
-h2 { font-size: clamp(1.9rem, 4vw, 2.9rem); }
-h3 { font-size: 1.4rem; line-height: 1.25; letter-spacing: 0; font-weight: 400; }
+body { margin: 0; background: var(--foam); color: var(--ink); font: 400 1.125rem/1.65 var(--body); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--display); font-weight: 340; line-height: 1.08; margin: 0; text-wrap: balance; letter-spacing: -0.015em; font-variation-settings: 'SOFT' 30; }
+h2 { font-size: clamp(2rem, 4.2vw, 3.1rem); }
+h3 { font-size: 1.45rem; line-height: 1.25; letter-spacing: -0.005em; font-weight: 400; }
 p { margin: 0 0 1em; max-width: 62ch; text-wrap: pretty; }
 p:last-child { margin-bottom: 0; }
-a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1px; transition: text-decoration-color .2s, color .2s; }
 a:hover { text-decoration-thickness: 2px; }
 img { display: block; max-width: 100%; height: auto; }
+::selection { background: var(--dawn); color: var(--night); }
 :focus-visible { outline: 3px solid var(--shell); outline-offset: 3px; }
 main :focus-visible { outline-color: var(--wine); }
-.deep :focus-visible, .wine :focus-visible, .hero :focus-visible { outline-color: var(--shell); }
+.deep :focus-visible, .wine :focus-visible, .hero :focus-visible, .night :focus-visible { outline-color: var(--dawn); }
 .wrap { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: var(--gutter); }
 .band { padding-block: var(--gap); }
 .deep { background: var(--deep); color: var(--foam); }
+.night { background: var(--night); color: var(--foam); }
 .wine { background: var(--wine); color: #fff; }
-.lede { font-size: 1.3rem; line-height: 1.5; }
+.lede { font-size: 1.3rem; line-height: 1.55; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 1rem; z-index: 10; background: #fff; color: var(--ink); padding: .75rem 1rem; }
 
-.button { display: inline-flex; align-items: center; min-height: 48px; padding: .6rem 1.4rem; background: var(--wine); color: #fff; font: 600 1.0625rem/1.2 var(--body); text-decoration: none; border: 0; cursor: pointer; }
+/* A small label above a heading, with the cross beside it. */
+.eyebrow { display: flex; align-items: center; gap: .7rem; margin: 0 0 1.1rem; font: 600 .8125rem/1.3 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.deep .eyebrow, .night .eyebrow, .hero .eyebrow { color: var(--dawn); }
+/* The cross, drawn in two hairlines. */
+.cross { position: relative; display: inline-block; flex: none; width: .75em; height: 1.1em; color: inherit; }
+.cross::before, .cross::after { content: ''; position: absolute; background: currentColor; }
+.cross::before { left: calc(50% - .5px); top: 0; bottom: 0; width: 1px; }
+.cross::after { top: 30%; left: 0; right: 0; height: 1px; }
+
+.button { display: inline-flex; align-items: center; gap: .6rem; min-height: 48px; padding: .6rem 1.4rem; background: var(--wine); color: #fff; font: 600 1.0625rem/1.2 var(--body); letter-spacing: .01em; text-decoration: none; border: 0; cursor: pointer; transition: background .25s, color .25s, box-shadow .25s; }
 .button:hover { background: #93293a; }
-.button.light { background: var(--foam); color: var(--deep); }
+.button.light { background: var(--foam); color: var(--night); }
 .button.light:hover { background: #fff; }
 .button.plain { background: none; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
+.button.plain:hover { box-shadow: inset 0 0 0 2px currentColor; }
 .button[disabled] { opacity: .6; cursor: progress; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
 
@@ -45,7 +62,20 @@ main :focus-visible { outline-color: var(--wine); }
 .split { display: grid; gap: 1.5rem clamp(2rem, 6vw, 6rem); }
 @media (min-width: 52rem) { .split { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
 .rows { list-style: none; margin: 0; padding: 0; }
-.rows > li { padding-block: 1.5rem; border-top: 1px solid var(--line); }
+.rows > li { padding-block: 1.6rem; border-top: 1px solid var(--line); }
 .rows > li:first-child { border-top: 0; padding-top: .3rem; }
 .rows h3 { margin-bottom: .35rem; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.rows h3 a { text-decoration-color: transparent; }
+.rows h3 a:hover { text-decoration-color: currentColor; }
+
+/* Sections rise gently into view where the browser can do it without a script. */
+@keyframes rise { from { opacity: 0; transform: translateY(1.75rem); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal > * { animation: rise linear both; animation-timeline: view(); animation-range: entry 5% entry 55%; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+}

@@ -1,0 +1,57 @@
+---
+/**
+ * Dawn over the water: a beam of light falling to a bright horizon. Together they make a cross,
+ * which is meant to be noticed rather than announced. Pure CSS, drawn in on load, still for reduced motion.
+ * "home" is the full hero; "page" is the shorter header of inner pages. The policy in src/middleware.ts
+ * refuses style attributes, so each placement is a class here.
+ */
+interface Props { at?: 'home' | 'page' }
+const { at = 'home' } = Astro.props;
+---
+<div class:list={['light', at]} aria-hidden="true">
+  <span class="glow"></span>
+  <span class="path"></span>
+  <span class="horizon"></span>
+  <span class="beam"></span>
+</div>
+<style>
+  /* Above the photo and its shading, below the words that follow it. */
+  .light { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  /* Where the beam crosses the horizon. */
+  .home { --x: 74%; --y: 47%; }
+  .page { --x: 80%; --y: 58%; }
+  @media (max-width: 47.99rem) { .home { --x: 84%; } .page { --x: 86%; } }
+  .light span { position: absolute; display: block; }
+
+  /* The dawn where the beam meets the horizon. */
+  .glow {
+    left: calc(var(--x) - 34rem); top: calc(var(--y) - 14rem); width: 68rem; height: 28rem;
+    background: radial-gradient(closest-side, #f4dfbd55, #f4dfbd1c 45%, transparent 75%);
+    mix-blend-mode: screen; animation: dawn 3.2s var(--ease) .4s both;
+  }
+  /* The light's path across the ripples below, as at sunrise on the bay. */
+  .path {
+    left: calc(var(--x) - 9rem); top: var(--y); width: 18rem; bottom: 0;
+    background: radial-gradient(50% 100% at 50% 0, #f4dfbd66, #f4dfbd14 55%, transparent 80%);
+    mix-blend-mode: overlay; transform-origin: top; animation: dawn 3s var(--ease) 1.1s both, shimmer 7s ease-in-out 4s infinite alternate;
+  }
+  .horizon {
+    left: 0; right: 0; top: var(--y); height: 1px;
+    background: linear-gradient(90deg, transparent, #f4dfbd30 calc(var(--x) - 40%), #f4dfbdcc calc(var(--x) - 6%), #fff9ee var(--x), #f4dfbdcc calc(var(--x) + 6%), #f4dfbd30 calc(var(--x) + 40%), transparent);
+    transform-origin: var(--x) 0; animation: across 2.2s var(--ease) .7s both;
+  }
+  .beam {
+    left: var(--x); top: 0; bottom: 0; width: 1px; margin-left: -.5px;
+    /* Longer above the horizon than below, as a cross is. */
+    background: linear-gradient(transparent 2%, #f4dfbd40 14%, #fff9ee var(--y), #f4dfbd59 calc(var(--y) + 22%), transparent calc(var(--y) + 42%));
+    filter: drop-shadow(0 0 6px #f4dfbdaa);
+    transform-origin: top; animation: down 2s var(--ease) .1s both;
+  }
+  .page .glow { opacity: .75; }
+  .page .path { opacity: .6; }
+
+  @keyframes down { from { transform: scaleY(0); } }
+  @keyframes across { from { transform: scaleX(0); opacity: 0; } }
+  @keyframes dawn { from { opacity: 0; } }
+  @keyframes shimmer { to { transform: scaleX(.82); opacity: .75; } }
+</style>

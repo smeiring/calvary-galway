@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/fraunces/opsz-italic.css';
 import '@fontsource-variable/karla/wght.css';
 import '../styles/global.css';
 import Editor from '../components/Editor.astro';
@@ -30,7 +31,7 @@ const church = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#102a30" />
+    <meta name="theme-color" content="#0b1e24" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
@@ -41,7 +42,7 @@ const church = {
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="deep">
+    <header class="night">
       <div class="wrap bar">
         <a class="logo" href="/"><img src="/img/logo-white.png" alt="Calvary Galway, home" width="181" height="40" /></a>
         <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
@@ -51,7 +52,8 @@ const church = {
       </div>
     </header>
     <main id="main"><slot /></main>
-    <footer class="deep">
+    <footer class="night">
+      <div class="wrap mark" aria-hidden="true"><span class="cross"></span></div>
       <div class="wrap foot">
         <div>
           <p class="big">Sundays at 11 am</p>
@@ -63,7 +65,7 @@ const church = {
         </div>
         <div>
           <p {...e('footerLine')}>{site.footerLine}</p>
-          <p>Member of <a href="http://www.aontas.ie/">Aontas</a>.</p>
+          <p><a href="https://www.sovereigngrace.com/" {...e('memberOf')}>{site.memberOf}</a><br />Member of <a href="http://www.aontas.ie/">Aontas</a>.</p>
           <p>© {new Date().getFullYear()} {site.name}</p>
         </div>
       </div>
@@ -84,7 +86,8 @@ const church = {
   .logo { padding-block: .75rem; }
   nav { display: flex; gap: clamp(1rem, 2.4vw, 2rem); }
   nav a { padding-block: .75rem; text-decoration: none; font-weight: 500; font-size: 1.0625rem; box-shadow: inset 0 -2px transparent; }
-  nav a:hover, nav a[aria-current] { box-shadow: inset 0 -2px var(--shell); }
+  nav a { transition: box-shadow .25s var(--ease), color .25s; }
+  nav a:hover, nav a[aria-current] { box-shadow: inset 0 -1px var(--dawn); color: var(--dawn); }
   .menu { display: none; min-height: 44px; padding: 0 1rem; background: none; border: 1px solid currentColor; color: inherit; font: 600 1rem var(--body); cursor: pointer; }
   @media (max-width: 47.99rem) {
     .bar { min-height: 4.5rem; }
@@ -95,9 +98,16 @@ const church = {
     .menu[aria-expanded='true'] + nav { display: flex; }
   }
   @media (scripting: none) { .menu { display: none; } nav { display: flex; } }
-  footer { border-top: 1px solid #ffffff26; }
+  header { position: relative; z-index: 2; border-bottom: 1px solid #f4dfbd14; }
+  footer { position: relative; overflow: hidden; }
+  /* The beam of the hero, coming down once more to the foot of the page. */
+  .mark { position: relative; display: flex; justify-content: center; padding-top: clamp(3rem, 6vw, 4.5rem); }
+  .mark::before { content: ''; position: absolute; left: 0; right: 0; top: calc(clamp(3rem, 6vw, 4.5rem) + .55rem); height: 1px; background: linear-gradient(90deg, transparent, #f4dfbd33 30%, #f4dfbd33 70%, transparent); }
+  .mark .cross { font-size: 1.75rem; color: var(--dawn); background: var(--night); box-shadow: 0 0 0 1rem var(--night); }
   .foot { display: grid; gap: 2rem clamp(2rem, 6vw, 5rem); padding-block: clamp(3rem, 6vw, 4.5rem); }
   @media (min-width: 48rem) { .foot { grid-template-columns: 1.2fr 1fr 1.2fr; } }
-  .foot .big { font: 340 1.8rem/1.1 var(--display); }
+  .foot .big { font: 340 1.9rem/1.1 var(--display); }
+  .foot p:not(.big) { color: #f2f1ebcc; }
+  .foot a:hover { color: var(--dawn); }
   .foot a { display: inline-block; padding-block: .15rem; }
 </style>

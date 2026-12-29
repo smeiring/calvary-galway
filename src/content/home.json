@@ -1,5 +1,10 @@
 {
-  "headline": ["Doctrine.", "Devotion.", "Doxology."],
+  "eyebrow": "A Reformed, gospel-centred church in Galway",
+  "headline": [
+    "Doctrine.",
+    "Devotion.",
+    "Doxology."
+  ],
   "welcomeTitle": "Fáilte go dtí Calvary Gaillimh",
   "welcome": [
     "Welcome to Calvary Galway. The church began back in June 2000, and the Word of God is taught chapter to chapter, verse by verse, precept upon precept.",
@@ -7,5 +12,39 @@
   ],
   "prayerIntro": "Our prayer, whether you join us in person or here on the web, is that you may",
   "verse": "grow in the grace and knowledge of our Lord and Saviour Jesus Christ.",
-  "verseRef": "2 Peter 3:18"
+  "verseRef": "2 Peter 3:18",
+  "gospelEyebrow": "The gospel",
+  "gospelTitle": "The cross at the centre",
+  "gospelIntro": "Everything we preach, sing and pray flows from the good news of Jesus Christ, crucified for sinners and risen from the dead.",
+  "gospel": [
+    {
+      "title": "God",
+      "text": "The holy and loving Creator made us to know Him, to glorify Him and to enjoy Him for ever.",
+      "ref": "Genesis 1:27"
+    },
+    {
+      "title": "Sin",
+      "text": "We have all turned away from Him. Our sin separates us from God and deserves His righteous judgement.",
+      "ref": "Romans 3:23"
+    },
+    {
+      "title": "Christ",
+      "text": "Jesus, the eternal Son, lived the life we could not live, died on the cross in our place, and rose again.",
+      "ref": "1 Peter 3:18"
+    },
+    {
+      "title": "Response",
+      "text": "All who turn from sin and trust in Christ are forgiven, declared righteous and made new, by grace alone through faith alone.",
+      "ref": "Ephesians 2:8–9"
+    }
+  ],
+  "solas": [
+    "Sola Scriptura",
+    "Sola Gratia",
+    "Sola Fide",
+    "Solus Christus",
+    "Soli Deo Gloria"
+  ],
+  "latestTitle": "Latest message",
+  "weekTitle": "Through the week"
 }
