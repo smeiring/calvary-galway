@@ -1,7 +1,7 @@
 ---
 import Page from '../layouts/Page.astro';
 import MessageList from '../components/MessageList.astro';
-import { byBook, groupSeries, NEW_TESTAMENT, publicRecordings, recentLatest } from '../lib/recordings';
+import { bibleOrder, byBook, groupSeries, NEW_TESTAMENT, publicRecordings, recentLatest } from '../lib/recordings';
 const { content: { watch, site }, edit } = Astro.locals;
 const e = edit('watch');
 const recordings = await publicRecordings();
@@ -71,7 +71,7 @@ const count = (n: number) => (n === 1 ? '1 message' : `${n} messages`);
               <li class="has">
                 <details>
                   <summary><span>{g.slug === 'other' ? watch.otherTitle : g.name}</span><small>{count(g.messages.length)}</small></summary>
-                  <MessageList messages={g.messages} />
+                  <MessageList messages={bibleOrder(g.messages)} />
                 </details>
               </li>
             ))}
@@ -88,12 +88,11 @@ const count = (n: number) => (n === 1 ? '1 message' : `${n} messages`);
   .testament { margin-top: clamp(2rem, 4vw, 3rem); }
   .testament h3 { font: 600 .8125rem/1 var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }
 
-  /* Every book in a grid. A book that is opened takes the full width, so its messages have room. */
-  .books { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); border-top: 1px solid var(--line); }
-  .books.wide { grid-template-columns: 1fr; margin-top: 1.5rem; }
+  /* The books one under another, in Bible order. */
+  .books { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .books.wide { margin-top: 1.5rem; }
   .books > li { border-bottom: 1px solid var(--line); }
-  .books > li:has(details[open]) { grid-column: 1 / -1; }
-  .none { padding: .8rem .25rem; color: color-mix(in srgb, var(--ink) 34%, transparent); }
+  .none { padding: .8rem .25rem .8rem 1.85rem; color: color-mix(in srgb, var(--ink) 34%, transparent); }
   summary { display: flex; align-items: baseline; gap: .6rem; padding: .8rem 1rem .8rem .25rem; cursor: pointer; list-style: none; font-weight: 600; }
   summary::-webkit-details-marker { display: none; }
   summary::before { content: '+'; flex: none; width: 1rem; color: var(--wine); font-weight: 700; }
