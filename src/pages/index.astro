@@ -12,20 +12,15 @@ const roman = ['I', 'II', 'III', 'IV'];
 <Base>
   <section class="hero">
     <img class="sea" src="/img/sea-1400.webp" srcset="/img/sea-800.webp 800w, /img/sea-1400.webp 1400w, /img/sea-1900.webp 1900w" sizes="(max-width: 48rem) 260vw, 100vw" alt="" width="1900" height="466" fetchpriority="high" />
-    <Light />
+    <Light at="center" />
     <div class="wrap inner">
-      <div class="words">
-        <p class="eyebrow"><span class="cross"></span><span {...e('eyebrow')}>{home.eyebrow}</span></p>
-        <h1>{home.headline.map((w, i) => <span {...e(`headline.${i}`)}>{w}</span>)}</h1>
-      </div>
-      <div class="sunday">
-        <h2>Every Sunday, 11 am</h2>
-        <p>{site.venue}<br />{site.street}, {site.area}</p>
-        <div class="actions">
-          <a class="button light" href={site.directionsUrl}>Get directions</a>
-          <a class="button plain" href="/watch">Watch live</a>
-        </div>
-      </div>
+      <p class="eyebrow"><span {...e('eyebrow')}>{home.eyebrow}</span></p>
+      <h1>{home.headline.map((w, i) => <span {...e(`headline.${i}`)}>{w}</span>)}</h1>
+    </div>
+    <div class="strip wrap">
+      <div><span>When</span><strong>Every Sunday, 11 am</strong></div>
+      <div><span>Where</span><strong>{site.venue}, {site.area}</strong><a href={site.directionsUrl}>Get directions</a></div>
+      <div><span>Online</span><strong>Live on Facebook</strong><a href="/watch">Watch live</a></div>
     </div>
   </section>
 
@@ -103,39 +98,38 @@ const roman = ['I', 'II', 'III', 'IV'];
   </section>
 </Base>
 <style>
-  /* Night sky above, the bay below, and the light where they meet. */
+  /* Dawn over the bay: sky to the horizon, the water below, and the light crossing at the centre. */
   .hero {
-    position: relative; isolation: isolate; color: var(--foam); overflow: hidden;
-    min-height: min(100svh - 5.5rem, 54rem); display: flex; align-items: flex-end;
-    background: linear-gradient(var(--night) 0%, #10303a 30%, #24505c 47%, #1a3f49 47.1%, var(--night) 100%);
+    position: relative; isolation: isolate; overflow: hidden; color: var(--foam);
+    min-height: min(100svh - 5.5rem, 56rem); display: flex; flex-direction: column; justify-content: flex-end;
+    background: linear-gradient(var(--night) 0%, #10303a 22%, #24505c 37%, #1a3f49 37.1%, var(--night) 100%);
   }
-  .sea {
-    position: absolute; left: 0; right: 0; bottom: 0; top: 47%; z-index: -2; width: 100%; height: 53%; object-fit: cover; object-position: 50% 0;
-    opacity: .9; mask-image: linear-gradient(#000 0%, #000 55%, transparent 100%);
-  }
-  .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #0b1e24cc 0%, #0b1e2466 45%, transparent 70%), linear-gradient(transparent 60%, #0b1e24ee); pointer-events: none; }
-  .inner { position: relative; display: grid; gap: 2.5rem 4rem; align-items: end; padding-block: clamp(7rem, 14vw, 10rem) clamp(2.5rem, 5vw, 4.5rem); }
-  .words { animation: rise 1.6s var(--ease) .2s both; }
-  h1 { font-size: clamp(3.4rem, 10.5vw, 8.5rem); font-weight: 250; line-height: .95; letter-spacing: -0.035em; font-variation-settings: 'SOFT' 50; }
-  h1 span { display: block; }
-  h1 span:nth-child(2) { padding-left: .6em; }
-  h1 span:nth-child(3) { padding-left: 1.2em; font-style: italic; }
-  .sunday { padding: 1.5rem 1.6rem; background: #0b1e2480; border: 1px solid #f4dfbd2e; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: rise 1.6s var(--ease) .6s both; }
-  .sunday h2 { font-size: 1.65rem; margin-bottom: .6rem; }
-  .sunday .actions { margin-top: 1.25rem; }
-  @media (min-width: 60rem) { .inner { grid-template-columns: minmax(0, 1fr) 22rem; } .sunday { margin-bottom: .5rem; } }
-  @media (max-width: 47.99rem) { h1 span:nth-child(n) { padding-left: 0; } .hero { min-height: auto; } }
+  .sea { position: absolute; left: 0; right: 0; bottom: 0; top: 37%; z-index: -2; width: 100%; height: 63%; object-fit: cover; object-position: 50% 0; opacity: .9; mask-image: linear-gradient(#000 50%, transparent); }
+  .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(70% 45% at 50% 72%, #0b1e2499, transparent), linear-gradient(transparent 70%, #0b1e24); pointer-events: none; }
+  /* The water, seen through the cross. */
+  .inner { text-align: center; position: relative; padding-top: clamp(14rem, 30vw, 22rem); animation: rise 1.6s var(--ease) .5s both; }
+  .inner .eyebrow { justify-content: center; margin-inline: auto; }
+  h1 { font: 700 clamp(3rem, 9vw, 7.5rem)/.92 var(--body); letter-spacing: -0.05em; text-transform: uppercase; text-shadow: 0 10px 40px #0b1e24; }
+  h1 span { display: inline; }
+  h1 span + span::before { content: ' '; }
+  h1 span:nth-child(2) { color: var(--dawn); font: italic 300 1em/.92 var(--display); text-transform: none; letter-spacing: -0.03em; }
+  .strip { display: grid; gap: 0; margin-top: clamp(3rem, 6vw, 5rem); border-top: 1px solid #f4dfbd26; }
+  .strip > div { display: grid; align-content: start; gap: .25rem; padding: 1.5rem 0; border-bottom: 1px solid #f4dfbd26; }
+  .strip span { font: 600 .75rem/1 var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--dawn); }
+  .strip strong { font: 400 1.25rem/1.3 var(--display); }
+  .strip a { font-size: 1rem; color: #f2f1ebcc; }
+  @media (min-width: 52rem) { .strip { grid-template-columns: repeat(3, 1fr); border-bottom: 0; } .strip > div { border-bottom: 0; padding: 1.75rem 2rem; border-left: 1px solid #f4dfbd26; } .strip > div:first-child { border-left: 0; padding-left: 0; } }
 
   /* The gospel in four parts, quartered by the cross. */
   .gospel { position: relative; overflow: hidden; }
   .gospel header { max-width: 44rem; margin-bottom: clamp(3rem, 6vw, 5rem); }
-  .gospel h2 { font-size: clamp(2.4rem, 5.5vw, 4rem); margin-bottom: 1.25rem; }
+  .gospel h2 { font-size: clamp(2.4rem, 5.5vw, 4rem); margin-bottom: 1.25rem; text-transform: uppercase; letter-spacing: -0.04em; }
   .gospel header .lede { color: #f2f1ebcc; }
   .four { list-style: none; margin: 0; padding: 0; display: grid; position: relative; }
   .four li { padding: 2.25rem 0; border-top: 1px solid #f4dfbd26; }
   .four li > div { max-width: 30rem; }
   .num { display: block; font: 400 .9rem/1 var(--display); letter-spacing: .2em; color: var(--gold); margin-bottom: 1.1rem; }
-  .four h3 { font-size: clamp(1.8rem, 3vw, 2.3rem); margin-bottom: .75rem; }
+  .four h3 { font: 700 clamp(1.6rem, 2.6vw, 2rem)/1.1 var(--body); letter-spacing: -0.03em; margin-bottom: .75rem; }
   .four p { color: #f2f1ebd9; }
   .ref { margin-top: .9rem; font-size: .9375rem; letter-spacing: .04em; color: var(--dawn); opacity: .85; }
   @media (min-width: 52rem) {
