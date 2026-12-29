@@ -8,12 +8,24 @@ const CSP = [
   "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
 ].join('; ');
 
+// Addresses from the old Weebly site, so saved links and search results still land somewhere useful.
+const OLD: Record<string, string> = {
+  '/about-us.html': '/about', '/contact.html': '/contact', '/give.html': '/give', '/links.html': '/links',
+  '/ministries.html': '/ministries', '/get-involved.html': '/ministries', '/outreach.html': '/ministries#outreach',
+  '/small-groups.html': '/ministries#groups', '/worship.html': '/ministries#sundays', '/this-week.html': '/this-week',
+  '/watch-live.html': '/watch', '/social-media.html': '/contact',
+};
+
 const json = (status: number, error: string) => Response.json({ error }, { status, headers: { 'cache-control': 'no-store' } });
 
 export const onRequest = defineMiddleware(async (ctx, next) => {
   const { url, request, locals, cookies } = ctx;
   const path = url.pathname;
   const api = path.startsWith('/api/');
+
+  // One address for the site: the bare domain goes to www. Old Weebly pages go to their new homes.
+  if (url.hostname === 'calvarygalway.com') return Response.redirect(`https://www.calvarygalway.com${path}${url.search}`, 301);
+  if (OLD[path]) return Response.redirect(new URL(OLD[path], url).href, 301);
 
   // Only this site's own pages may send changes.
   if (!['GET', 'HEAD'].includes(request.method) && request.headers.get('origin') !== url.origin) return json(403, 'Request refused.');

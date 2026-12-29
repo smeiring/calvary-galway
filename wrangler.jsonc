@@ -23,9 +23,9 @@
   // Turn on once calvarygalway.com is on Cloudflare (README, "Contact form"):
   // , "send_email": [{ "name": "EMAIL", "destination_address": "info@calvarygalway.com" }]
 
-  // Turn on at cutover (README, "Go live"):
-  // , "routes": [
-  //     { "pattern": "www.calvarygalway.com", "custom_domain": true },
-  //     { "pattern": "calvarygalway.com", "custom_domain": true }
-  //   ]
+  // The live addresses. Cloudflare makes their DNS records and certificates.
+  , "routes": [
+    { "pattern": "www.calvarygalway.com", "custom_domain": true },
+    { "pattern": "calvarygalway.com", "custom_domain": true }
+  ]
 }
