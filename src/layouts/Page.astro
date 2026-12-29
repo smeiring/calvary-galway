@@ -13,13 +13,14 @@ const { title, description, edit, plain } = Astro.props;
   <slot />
 </Base>
 <style>
-  /* The home page's dawn, in a shorter band: sky to the horizon, then the water. */
+  /* The home page's dawn, in a shorter band. --sky matches the home hero, so the horizon sits at the same height on every page. */
   .top {
-    position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; color: var(--foam);
-    min-height: clamp(13rem, 28vw, 21rem); padding-block: 2.5rem;
-    background: linear-gradient(var(--night) 0%, #10303a 35%, #24505c 58%, #1a3f49 58.1%, var(--night) 100%);
+    --sky: clamp(5.5rem, 11vw, 8rem);
+    position: relative; isolation: isolate; overflow: hidden; color: var(--foam);
+    padding-block: calc(var(--sky) + 1.75rem) clamp(2rem, 4vw, 3rem);
+    background: linear-gradient(var(--night) 0, #10303a calc(var(--sky) * .5), #24505c var(--sky), #1a3f49 calc(var(--sky) + 1px), var(--night) 100%);
   }
-  .top img { position: absolute; left: 0; right: 0; bottom: 0; top: 58%; z-index: -2; width: 100%; height: 42%; object-fit: cover; object-position: 50% 0; opacity: .85; mask-image: linear-gradient(#000 40%, transparent); }
+  .top img { position: absolute; left: 0; right: 0; bottom: 0; top: var(--sky); z-index: -2; width: 100%; height: calc(100% - var(--sky)); object-fit: cover; object-position: 50% 0; opacity: .85; mask-image: linear-gradient(#000 40%, transparent); }
   .top::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #0b1e24bb, transparent 65%); }
   .top .wrap { position: relative; }
   h1 { font: 700 clamp(2.6rem, 6.5vw, 4.6rem)/1 var(--body); letter-spacing: -0.045em; text-transform: uppercase; animation: rise 1.4s var(--ease) .15s both; }

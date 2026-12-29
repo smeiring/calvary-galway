@@ -19,7 +19,7 @@ const { at = 'home' } = Astro.props;
   .light { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
   /* Where the beam crosses the horizon. */
   .home { --x: 74%; --y: 47%; }
-  .page { --x: 80%; --y: 58%; }
+  .page { --x: 80%; --y: var(--sky); }
   /* The home hero sets --sky, a length, so the horizon stays just above its words. */
   .hero { --x: 80%; --y: var(--sky); }
   @media (max-width: 47.99rem) { .home { --x: 84%; } .page { --x: 86%; } }
@@ -51,6 +51,9 @@ const { at = 'home' } = Astro.props;
   }
   .page .glow { opacity: .75; }
   .page .path { opacity: .6; }
+
+  /* Where motion is reduced, the light is simply there. */
+  @media (prefers-reduced-motion: reduce) { .light span { animation: none !important; } }
 
   @keyframes down { from { transform: scaleY(0); } }
   @keyframes across { from { transform: scaleX(0); opacity: 0; } }
