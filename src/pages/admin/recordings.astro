@@ -1,17 +1,21 @@
 ---
 import Admin from '../../layouts/Admin.astro';
-import { listVideos, playable, type DriveFile } from '../../lib/drive';
+import { browse, playable, type DriveFile, type Folder } from '../../lib/drive';
 import { allRecordings, niceDate } from '../../lib/recordings';
 
 const recordings = await allRecordings();
 const known = new Set(recordings.map((r) => r.drive_file_id));
 const page = Astro.url.searchParams.get('page') ?? undefined;
-let files: (DriveFile & { folder: string })[] = [];
+const folderId = Astro.url.searchParams.get('folder') ?? undefined;
+let files: DriveFile[] = [];
+let path: Folder[] = [];
+let folders: Folder[] = [];
 let next: string | undefined;
 let driveError = '';
 try {
-  const found = await listVideos(page);
+  const found = await browse(folderId, page);
   files = found.files.filter((f) => !known.has(f.id));
+  ({ path, folders } = found);
   next = found.nextPageToken;
 } catch (err) {
   driveError = (err as Error).message;
@@ -22,8 +26,23 @@ const about = (f: DriveFile) => {
   const v = f.videoMediaMetadata;
   return [gb(Number(f.size ?? 0)), v?.durationMillis && `${Math.round(+v.durationMillis / 60000)} minutes`, v?.height && `${v.height}p`].filter(Boolean).join(', ');
 };
-// A date in the file name beats the day it was uploaded.
-const guess = (f: DriveFile) => /(20\d\d)[-_. ]?([01]\d)[-_. ]?([0-3]\d)/.exec(f.name)?.slice(1).join('-') ?? f.createdTime.slice(0, 10);
+// A date in the file name beats the day it was uploaded: 2027-01-03, or 03.01.2027 as in the older recordings.
+const guess = (f: DriveFile) => {
+  const ymd = /(20\d\d)[-_. ]?([01]\d)[-_. ]?([0-3]\d)/.exec(f.name);
+  if (ymd) return ymd.slice(1).join('-');
+  const dmy = /(?<!\d)([0-3]\d)[-_. ]([01]\d)[-_. ](20\d\d)/.exec(f.name);
+  return dmy ? `${dmy[3]}-${dmy[2]}-${dmy[1]}` : f.createdTime.slice(0, 10);
+};
+// "Hebrews9vv15-22" in a file name becomes "Hebrews 9:15-22", and "1John2vv1-6" "1 John 2:1-6".
+const passage = (f: DriveFile) => {
+  const m = /(?:^|[_ ])([1-3]?[A-Za-z]+?)[ _]?(\d+)[ _]?vv?[ _]?(\d+(?:-\d+)?)/.exec(f.name);
+  const book = m?.[1].toLowerCase().replace(/[a-z]/, (c) => c.toUpperCase()).replace(/^(\d)/, '$1 ');
+  return m ? `${book} ${m[2]}:${m[3]}` : '';
+};
+// The folder a video is in, such as "Hebrews", is usually its series.
+const series = path.length > 1 ? path[path.length - 1].name : '';
+const here = path[path.length - 1];
+const open = (f: Folder) => (f.id === path[0]?.id ? '/admin/recordings' : `/admin/recordings?folder=${encodeURIComponent(f.id)}`);
 const state = (r: (typeof recordings)[number]) =>
   r.video === 'copying' ? `Copying: ${r.size ? Math.floor((r.copied / r.size) * 100) : 0}%`
   : r.video === 'failed' ? `Copy failed. ${r.error}`
@@ -36,21 +55,27 @@ const state = (r: (typeof recordings)[number]) =>
 
   <h2>New in Google Drive</h2>
   {driveError && <p role="alert">{driveError}</p>}
-  {!driveError && !files.length && <p>There are no new videos on this page of the Drive folder.</p>}
+  {path.length > 0 && (
+    <nav class="folders" aria-label="Drive folders">
+      <p>{path.map((f, i) => i < path.length - 1 ? <><a href={open(f)}>{f.name}</a> / </> : <strong>{f.name}</strong>)}</p>
+      {folders.length > 0 && <ul>{folders.map((f) => <li><a href={open(f)}>{f.name}</a></li>)}</ul>}
+    </nav>
+  )}
+  {!driveError && !files.length && <p>There are no new videos {page ? 'on this page of' : 'directly in'} {here?.name ?? 'the Drive folder'}.{!page && folders.length > 0 && ' Open a folder above.'}</p>}
   <ul class="rows">
     {files.map((f) => (
       <li>
-        <h3>{f.name}</h3><p>{f.folder && <>In {f.folder}. </>}{about(f)}</p>
+        <h3>{f.name}</h3><p>{about(f)}</p>
         {Number(f.size) > 3e9 && <p>This is a large file. A 720p export is quicker to watch and cheaper to store.</p>}
         {playable(f) ? (
           <details><summary>Copy to website</summary>
             <form data-action="add"><input type="hidden" name="driveFileId" value={f.id} />
               <div class="fields">
-                <label>Title<input name="title" required maxlength="200" /></label>
+                <label>Title<input name="title" required maxlength="200" value={passage(f)} /></label>
                 <label>Date<input name="date" type="date" required value={guess(f)} /></label>
                 <label>Speaker<input name="speaker" maxlength="100" /></label>
-                <label>Bible passage<input name="passage" maxlength="100" /></label>
-                <label>Series<input name="series" maxlength="100" /></label>
+                <label>Bible passage<input name="passage" maxlength="100" value={passage(f)} /></label>
+                <label>Series<input name="series" maxlength="100" value={series} /></label>
                 <label>Summary<textarea name="summary" rows="3" maxlength="1000"></textarea></label>
               </div>
               <button class="button" type="submit">Start copying</button>
@@ -60,7 +85,7 @@ const state = (r: (typeof recordings)[number]) =>
       </li>
     ))}
   </ul>
-  {next && <p><a href={`/admin/recordings?page=${encodeURIComponent(next)}`}>Older videos in Drive</a></p>}
+  {next && <p><a href={`/admin/recordings?${new URLSearchParams({ ...(folderId ? { folder: folderId } : {}), page: next })}`}>Older videos in {here?.name}</a></p>}
 
   <h2>Added to the website</h2>
   {!recordings.length && <p>None yet.</p>}
@@ -131,6 +156,7 @@ const state = (r: (typeof recordings)[number]) =>
   }
 </script>
 <style>
+  .folders ul { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; list-style: none; padding: 0; margin: .25rem 0 1rem; }
   .tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: .75rem; }
   details { margin-top: .75rem; }
   summary { cursor: pointer; font-weight: 600; padding-block: .4rem; }
