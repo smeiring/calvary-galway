@@ -5,7 +5,10 @@ const e = edit('about');
 ---
 <Page title={about.title} edit={e('title')} description="Calvary Galway began in June 2000. Who we are and what we believe.">
   <section class="band wrap split">
-    <h2>Since June 2000</h2>
+    <div>
+      <p class="eyebrow"><span class="cross"></span>Our story</p>
+      <h2>Since June 2000</h2>
+    </div>
     <div class="lede" {...list('about', 'beginning')} data-add="Add a paragraph">{about.beginning.map((p, i) => <p {...e(`beginning.${i}`)}>{p}</p>)}</div>
   </section>
   <section class="deep band">
@@ -14,15 +17,31 @@ const e = edit('about');
       <figcaption {...e('quoteBy')}>{about.quoteBy}</figcaption>
     </figure>
   </section>
-  <section class="band wrap split">
-    <h2 {...e('beliefsTitle')}>{about.beliefsTitle}</h2>
+  <section class="band wrap split reveal">
+    <div>
+      <p class="eyebrow"><span class="cross"></span>Sovereign Grace Churches</p>
+      <h2 {...e('distinctivesTitle')}>{about.distinctivesTitle}</h2>
+    </div>
+    <ul class="rows" {...list('about', 'distinctives')} data-add="Add a distinctive">
+      {about.distinctives.map((b, i) => <li><h3 {...e(`distinctives.${i}.title`)}>{b.title}</h3><p {...e(`distinctives.${i}.text`)}>{b.text}</p></li>)}
+    </ul>
+  </section>
+  <section class="band wrap split beliefs">
+    <div>
+      <p class="eyebrow"><span class="cross"></span>Statement of faith</p>
+      <h2 {...e('beliefsTitle')}>{about.beliefsTitle}</h2>
+    </div>
     <ul class="rows" {...list('about', 'beliefs')} data-add="Add a belief">
       {about.beliefs.map((b, i) => <li><h3 {...e(`beliefs.${i}.title`)}>{b.title}</h3><p {...e(`beliefs.${i}.text`)}>{b.text}</p></li>)}
     </ul>
+    <p class="full"><a class="button plain" href="https://sovereigngrace.com/about/statement-of-faith/" {...e('statementText')}>{about.statementText}</a></p>
   </section>
 </Page>
 <style>
   figure { margin-block: 0; }
   blockquote { margin: 0 0 1.25rem; max-width: 24ch; font: italic 300 clamp(1.9rem, 4.6vw, 3.4rem)/1.14 var(--display); }
   figcaption { color: var(--dawn); letter-spacing: .12em; text-transform: uppercase; font-size: .8125rem; font-weight: 600; }
+  .beliefs { border-top: 1px solid var(--line); }
+  .full { grid-column: -2; margin-top: 1rem; }
+  @media (max-width: 51.99rem) { .full { grid-column: auto; } }
 </style>

@@ -23,6 +23,7 @@ const LISTS: Record<string, Json> = {
   'home:welcome': 'New paragraph',
   'about:beginning': 'New paragraph',
   'about:beliefs': { title: 'New heading', text: 'New text' },
+  'about:distinctives': { title: 'New distinctive', text: 'New text' },
   'this-week:events': { when: 'Every week', time: 'Time', title: 'New event', text: 'What happens' },
   'this-week:notices': { title: 'New notice', text: 'Details' },
   'ministries:groups.*.items': { title: 'New ministry', text: 'What it is' },

@@ -1,18 +1,65 @@
 {
   "title": "About us",
   "beginning": [
-    "Calvary Galway began back in June 2000. The Word of God is taught chapter to chapter, verse by verse, precept upon precept.",
-    "We are a non-denominational Christian church. A fellowship founded on the Lordship of Jesus Christ. Our supreme desire is to know Jesus Christ and to be conformed into His image by the power of the Holy Spirit."
+    "Calvary Galway began in June 2000. Week by week the Word of God is taught chapter by chapter, verse by verse, precept upon precept, because in the Scriptures God speaks to His people.",
+    "We are a member church of Sovereign Grace Churches, a confessional family of churches across Europe, the Americas, Africa, Asia and Australia, joined by a common faith, fellowship and mission. With Christians through the ages we confess the historic faith of the Nicene and Chalcedonian creeds, and our elders hold to the Sovereign Grace Statement of Faith.",
+    "Our supreme desire is to know Jesus Christ and to be conformed into His image by the power of the Holy Spirit."
   ],
   "quote": "True and sound wisdom consists of two parts: the knowledge of God and of ourselves.",
   "quoteBy": "John Calvin",
+  "distinctivesTitle": "Our distinctives",
+  "distinctives": [
+    {
+      "title": "Gospel-centred",
+      "text": "The good news of Christ crucified and risen is our first passion. It shapes our preaching, our singing and our life together."
+    },
+    {
+      "title": "Reformed in theology",
+      "text": "We rejoice in the sovereignty of God over all things, including the salvation of sinners: by grace alone, through faith alone, in Christ alone."
+    },
+    {
+      "title": "Continuationist",
+      "text": "We believe the Holy Spirit still gives His gifts today, and we eagerly desire them for the building up of the church."
+    },
+    {
+      "title": "Complementarian",
+      "text": "We believe God made men and women equal in worth and dignity, with distinct and complementary callings in the home and in the church."
+    },
+    {
+      "title": "Believer’s baptism",
+      "text": "We baptise those who have turned from sin and put their trust in Jesus Christ."
+    }
+  ],
   "beliefsTitle": "What we believe",
   "beliefs": [
-    { "title": "The Scriptures", "text": "We believe the Scriptures are the inspired, infallible, inerrant, authoritative Word of God. Therefore we place great emphasis on the teaching of the Word." },
-    { "title": "Jesus Christ", "text": "We believe in the pre-existence and full deity of the Lord Jesus Christ, who through the incarnation, became man without ceasing to be God. Fully God and fully man, in one person." },
-    { "title": "The Trinity", "text": "We believe there are three Persons in the Godhead; the Father, the Son, and the Holy Spirit. These three are one God, the same in substance, equal in power and glory." },
-    { "title": "Salvation", "text": "We believe in the absolute necessity of regeneration by the Holy Spirit for salvation because of the exceeding sinfulness of human nature; that men are justified only by God’s grace received by faith through the shed blood of Jesus Christ." },
-    { "title": "The Holy Spirit", "text": "We believe in the present indwelling ministry of the Holy Spirit, enabling the Christian to live a godly life. We believe that the gifts of the Holy Spirit are in operation today." },
-    { "title": "The final judgement", "text": "We believe in a final judgement by Jesus Christ, where those who have received Him as their personal Lord and Saviour will inherit eternal life with God, and those who rejected Jesus Christ will face an eternal, righteous punishment in hell." }
-  ]
+    {
+      "title": "The Scriptures",
+      "text": "We believe the Scriptures are the inspired, infallible, inerrant, authoritative Word of God. Therefore we place great emphasis on the teaching of the Word."
+    },
+    {
+      "title": "The Triune God",
+      "text": "We believe there are three Persons in the Godhead; the Father, the Son, and the Holy Spirit. These three are one God, the same in substance, equal in power and glory."
+    },
+    {
+      "title": "Jesus Christ",
+      "text": "We believe in the pre-existence and full deity of the Lord Jesus Christ, who through the incarnation, became man without ceasing to be God. Fully God and fully man, in one person."
+    },
+    {
+      "title": "Salvation",
+      "text": "We believe in the absolute necessity of regeneration by the Holy Spirit for salvation because of the exceeding sinfulness of human nature; that men are justified only by God’s grace received by faith through the shed blood of Jesus Christ."
+    },
+    {
+      "title": "The Holy Spirit",
+      "text": "We believe in the present indwelling ministry of the Holy Spirit, enabling the Christian to live a godly life. We believe that the gifts of the Holy Spirit are in operation today."
+    },
+    {
+      "title": "The church",
+      "text": "We believe the church is the body of Christ, gathered around the Word, led by elders, and given two ordinances: baptism for those who have professed faith in Christ, and the Lord’s Supper."
+    },
+    {
+      "title": "The last things",
+      "text": "We believe in a final judgement by Jesus Christ, where those who have received Him as their personal Lord and Saviour will inherit eternal life with God, and those who rejected Jesus Christ will face an eternal, righteous punishment in hell."
+    }
+  ],
+  "statementText": "Read the full Sovereign Grace Statement of Faith"
 }
