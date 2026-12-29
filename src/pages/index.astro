@@ -14,7 +14,7 @@ const roman = ['I', 'II', 'III', 'IV'];
     <img class="sea" src="/img/sea-1400.webp" srcset="/img/sea-800.webp 800w, /img/sea-1400.webp 1400w, /img/sea-1900.webp 1900w" sizes="(max-width: 48rem) 260vw, 100vw" alt="" width="1900" height="466" fetchpriority="high" />
     <Light at="hero" />
     <div class="wrap inner">
-      <p class="eyebrow"><span {...e('eyebrow')}>{home.eyebrow}</span></p>
+      <p class="eyebrow"><span class="cross"></span><span {...e('eyebrow')}>{home.eyebrow}</span></p>
       <h1>{home.headline.map((w, i) => <span {...e(`headline.${i}`)}>{w}</span>)}</h1>
     </div>
     <div class="strip wrap">
@@ -102,16 +102,18 @@ const roman = ['I', 'II', 'III', 'IV'];
   .hero {
     position: relative; isolation: isolate; overflow: hidden; color: var(--foam);
     min-height: min(100svh - 5.5rem, 56rem); display: flex; flex-direction: column; justify-content: flex-end;
-    background: linear-gradient(var(--night) 0%, #10303a 22%, #24505c 37%, #1a3f49 37.1%, var(--night) 100%);
+    background: linear-gradient(var(--night) 0%, #10303a 14%, #24505c 26%, #1a3f49 26.1%, var(--night) 100%);
   }
-  .sea { position: absolute; left: 0; right: 0; bottom: 0; top: 37%; z-index: -2; width: 100%; height: 63%; object-fit: cover; object-position: 50% 0; opacity: .9; mask-image: linear-gradient(#000 50%, transparent); }
+  .sea { position: absolute; left: 0; right: 0; bottom: 0; top: 26%; z-index: -2; width: 100%; height: 74%; object-fit: cover; object-position: 50% 0; opacity: .9; mask-image: linear-gradient(#000 50%, transparent); }
   .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(70% 45% at 50% 72%, #0b1e2499, transparent), linear-gradient(transparent 70%, #0b1e24); pointer-events: none; }
   /* The water, seen through the cross. */
-  .inner { text-align: center; position: relative; padding-top: clamp(14rem, 30vw, 22rem); animation: rise 1.6s var(--ease) .5s both; }
-  .inner .eyebrow { justify-content: center; margin-inline: auto; }
-  h1 { font: 700 clamp(3rem, 9vw, 7.5rem)/.92 var(--body); letter-spacing: -0.05em; text-transform: uppercase; text-shadow: 0 10px 40px #0b1e24; }
-  h1 span { display: inline; }
-  h1 span + span::before { content: ' '; }
+  .inner { position: relative; padding-top: clamp(11rem, 22vw, 15rem); animation: rise 1.6s var(--ease) .5s both; }
+  h1 { font: 700 clamp(3.2rem, 9.5vw, 8rem)/.95 var(--body); letter-spacing: -0.05em; text-transform: uppercase; text-shadow: 0 10px 40px #0b1e24; }
+  /* Stepped, one word to a line, as in the first design. */
+  h1 span { display: block; }
+  h1 span:nth-child(2) { padding-left: .6em; }
+  h1 span:nth-child(3) { padding-left: 1.2em; }
+  @media (max-width: 47.99rem) { h1 span:nth-child(n) { padding-left: 0; } }
   h1 span:nth-child(2) { color: var(--dawn); font: italic 300 1em/.92 var(--display); text-transform: none; letter-spacing: -0.03em; }
   .strip { display: grid; gap: 0; margin-top: clamp(3rem, 6vw, 5rem); border-top: 1px solid #f4dfbd26; }
   .strip > div { display: grid; align-content: start; gap: .25rem; padding: 1.5rem 0; border-bottom: 1px solid #f4dfbd26; }
