@@ -7,9 +7,9 @@
       { "title": "Children's ministry", "text": "Sunday mornings, for newborns to 5 year olds and for 6 to 11 year olds." },
       { "title": "Hospitality", "text": "Every Sunday after the service we gather for food and refreshments. Feel welcome to join us." }
     ] },
-    { "id": "groups", "title": "Small groups", "items": [
-      { "title": "Community Care Groups", "text": "Meet weekly around the city. Please check with the church for when and where, as this can vary week to week." },
-      { "title": "Worship, Prayer & Communion", "text": "The last Wednesday of every month: a time of worship, prayer and the celebration of Communion." },
+    { "id": "groups", "title": "Through the week", "items": [
+      { "title": "Midweek Bible study", "text": "We meet during the week to study the Bible together. Please check with the church for when and where." },
+      { "title": "Worship & Prayer", "text": "The last Wednesday of every month: a time of worship and prayer." },
       { "title": "Prayer for the Persecuted Church", "text": "The first and third Friday of every month, together with other churches in Galway." },
       { "title": "Equipping the Saints", "text": "Helping equip the churches around Ireland on topics such as apologetics, evangelism, children's ministry and worship. Email or call to find out which topics are next." }
     ] },

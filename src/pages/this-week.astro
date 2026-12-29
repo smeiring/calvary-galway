@@ -6,7 +6,7 @@ const e = edit('this-week');
 const { user } = Astro.locals;
 const notices = week.notices;
 ---
-<Page title={week.title} edit={e('title')} description="Service times, small groups and prayer meetings at Calvary Galway.">
+<Page title={week.title} edit={e('title')} description="Service times, midweek Bible study and prayer meetings at Calvary Galway.">
   {notices.length > 0 && (
     <section class="wine"><div class="wrap">
       <div class="notices" {...list('this-week', 'notices')} data-add="Add a notice">

@@ -3,11 +3,11 @@ import Page from '../layouts/Page.astro';
 const { content: { about }, edit, list } = Astro.locals;
 const e = edit('about');
 ---
-<Page title={about.title} edit={e('title')} description="Calvary Galway began in June 2000. Who we are and what we believe.">
+<Page title={about.title} edit={e('title')} description="Calvary Galway began in July 2000. Who we are and what we believe.">
   <section class="band wrap split">
     <div>
       <p class="eyebrow"><span class="cross"></span>Our story</p>
-      <h2>Since June 2000</h2>
+      <h2>Since July 2000</h2>
     </div>
     <div class="lede" {...list('about', 'beginning')} data-add="Add a paragraph">{about.beginning.map((p, i) => <p {...e(`beginning.${i}`)}>{p}</p>)}</div>
   </section>
