@@ -60,6 +60,13 @@ function rootFolder(): string {
 /** The shared folder and every folder inside it, by id, with a name to show such as "2026 / January". */
 async function folders(): Promise<Map<string, string>> {
   const root = rootFolder();
+  // Drive lists an unshared folder as empty, so ask for the folder itself to tell the two apart.
+  const check = await fetch(`${API}/${encodeURIComponent(root)}?fields=id&supportsAllDrives=true`, { headers: { authorization: `Bearer ${await token()}` } });
+  if (check.status === 404 || check.status === 403) {
+    const account = (JSON.parse(env.GOOGLE_SERVICE_ACCOUNT ?? '{}') as { client_email?: string }).client_email ?? 'the service account';
+    throw new Error(`The website cannot see the recordings folder. In Google Drive, share it with ${account} as Viewer.`);
+  }
+  if (!check.ok) throw new Error(`Google Drive answered with an error (${check.status}).`);
   const found = new Map([[root, '']]);
   let level = [root];
   for (let depth = 0; level.length && depth < MAX_DEPTH; depth++) {
