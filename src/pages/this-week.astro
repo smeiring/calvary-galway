@@ -1,0 +1,32 @@
+---
+import Page from '../layouts/Page.astro';
+import Events from '../components/Events.astro';
+const { content: { 'this-week': week, site }, edit, list } = Astro.locals;
+const e = edit('this-week');
+const { user } = Astro.locals;
+const notices = week.notices;
+---
+<Page title={week.title} edit={e('title')} description="Service times, small groups and prayer meetings at Calvary Galway.">
+  {notices.length > 0 && (
+    <section class="wine"><div class="wrap">
+      <div class="notices" {...list('this-week', 'notices')} data-add="Add a notice">
+        {notices.map((n, i) => <div><h2 {...e(`notices.${i}.title`)}>{n.title}</h2><p {...e(`notices.${i}.text`)}>{n.text}</p></div>)}
+      </div>
+    </div></section>
+  )}
+  {user && !notices.length && (
+    <section class="wine edit-only"><div class="wrap none"><p>Notices appear here, above everything else.</p><div {...list('this-week', 'notices')} data-add="Add a notice"></div></div></section>
+  )}
+  <section class="band wrap split">
+    <div>
+      <p class="lede" {...e('intro')}>{week.intro}</p>
+      <p><a href={`tel:${site.phoneIntl.replaceAll(' ', '')}`}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
+    </div>
+    <Events />
+  </section>
+</Page>
+<style>
+  .notices { display: grid; gap: 1.5rem; }
+  .wine .wrap { padding-block: 2.5rem; }
+  .notices h2 { font-size: 1.7rem; margin-bottom: .4rem; }
+</style>

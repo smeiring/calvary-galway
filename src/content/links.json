@@ -1,0 +1,15 @@
+{
+  "title": "Links",
+  "intro": "Churches, ministries and Bible study tools we recommend.",
+  "links": [
+    { "name": "Aontas", "url": "http://www.aontas.ie/", "text": "Advancing the gospel of Christ together. Calvary Galway is a member." },
+    { "name": "4you", "url": "http://www.4you.ie/", "text": "" },
+    { "name": "The Christian Institute", "url": "https://www.christian.org.uk/", "text": "Christian influence in a secular world." },
+    { "name": "The Gospel Coalition", "url": "https://www.thegospelcoalition.org/", "text": "A fellowship of evangelical churches committed to renewing their faith in the gospel of Christ." },
+    { "name": "Bible Gateway", "url": "https://www.biblegateway.com/", "text": "A searchable online Bible in many versions and languages." },
+    { "name": "Blue Letter Bible", "url": "https://www.blueletterbible.org/", "text": "An online interactive reference library." },
+    { "name": "9Marks", "url": "https://www.9marks.org/", "text": "To cultivate and encourage churches to reflect the character of God." },
+    { "name": "Sovereign Grace Churches", "url": "https://www.sovereigngrace.com/", "text": "" },
+    { "name": "Sovereign Grace Music", "url": "https://www.sovereigngracemusic.org/", "text": "" }
+  ]
+}

@@ -1,0 +1,27 @@
+---
+import Page from '../layouts/Page.astro';
+const { content: { about }, edit, list } = Astro.locals;
+const e = edit('about');
+---
+<Page title={about.title} edit={e('title')} description="Calvary Galway began in June 2000. Who we are and what we believe.">
+  <section class="band wrap split">
+    <h2>Since June 2000</h2>
+    <div class="lede" {...list('about', 'beginning')} data-add="Add a paragraph">{about.beginning.map((p, i) => <p {...e(`beginning.${i}`)}>{p}</p>)}</div>
+  </section>
+  <section class="deep band">
+    <figure class="wrap">
+      <blockquote {...e('quote')}>{about.quote}</blockquote>
+      <figcaption {...e('quoteBy')}>{about.quoteBy}</figcaption>
+    </figure>
+  </section>
+  <section class="band wrap split">
+    <h2 {...e('beliefsTitle')}>{about.beliefsTitle}</h2>
+    <ul class="rows" {...list('about', 'beliefs')} data-add="Add a belief">
+      {about.beliefs.map((b, i) => <li><h3 {...e(`beliefs.${i}.title`)}>{b.title}</h3><p {...e(`beliefs.${i}.text`)}>{b.text}</p></li>)}
+    </ul>
+  </section>
+</Page>
+<style>
+  figure { margin-block: 0; }
+  blockquote { margin: 0 0 1rem; max-width: 24ch; font: 300 clamp(1.9rem, 4.6vw, 3.4rem)/1.14 var(--display); }
+</style>

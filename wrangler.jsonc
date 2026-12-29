@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "calvary-galway",
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": { "directory": "./dist", "binding": "ASSETS" },
+  // Words, recordings list and edit history. Create it, then paste its id here (README, step 1).
+  "d1_databases": [
+    { "binding": "DB", "database_name": "calvary-galway", "database_id": "PASTE_DATABASE_ID", "migrations_dir": "migrations" }
+  ],
+  // The videos themselves. Private bucket: the site serves them at /media/.
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "calvary-galway-media" }],
+  // Copies a recording from Google Drive in retryable parts.
+  "workflows": [{ "binding": "COPY", "name": "calvary-galway-copy-recording", "class_name": "CopyRecording" }],
+  "vars": {
+    "CONTACT_FROM": "website@calvarygalway.com",
+    "CONTACT_TO": "info@calvarygalway.com"
+  },
+  "observability": { "enabled": true }
+
+  // Turn on once calvarygalway.com is on Cloudflare (README, "Contact form"):
+  // , "send_email": [{ "name": "EMAIL", "destination_address": "info@calvarygalway.com" }]
+
+  // Turn on at cutover (README, "Go live"):
+  // , "routes": [
+  //     { "pattern": "www.calvarygalway.com", "custom_domain": true },
+  //     { "pattern": "calvarygalway.com", "custom_domain": true }
+  //   ]
+}

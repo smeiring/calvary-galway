@@ -1,0 +1,32 @@
+---
+import Page from '../layouts/Page.astro';
+const { content: { give, site }, edit, list } = Astro.locals;
+const e = edit('give');
+---
+<Page title={give.title} edit={e('title')} description="Ways to support the ministry of Calvary Galway.">
+  <section class="band wrap split">
+    <div><blockquote {...e('verse')}>{give.verse}</blockquote><p {...e('verseRef')}>{give.verseRef}</p></div>
+    <div class="lede" {...list('give', 'body')} data-add="Add a paragraph">{give.body.map((p, i) => <p {...e(`body.${i}`)}>{p}</p>)}</div>
+  </section>
+  <section class="deep band">
+    <div class="wrap split">
+      <div><h2 {...e('waysTitle')}>{give.waysTitle}</h2><p class="under" {...e('waysIntro')}>{give.waysIntro}</p></div>
+      <ul class="rows">
+        <li><h3>Online</h3>
+          {site.paypalUrl
+            ? <><p {...e('online')}>{give.online}</p><div class="actions"><a class="button light" href={site.paypalUrl}>Donate with PayPal</a></div></>
+            : <><p {...e('onlinePending')}>{give.onlinePending}</p><div class="actions"><a class="button light" href="/contact">Contact us</a></div></>}
+        </li>
+        <li><h3>Direct debit</h3><p><span {...e('debit')}>{give.debit}</span> <a href={`tel:${site.phoneIntl.replaceAll(' ', '')}`}>{site.phone}</a></p></li>
+        <li><h3>Cash and cheques</h3><p {...e('cash')}>{give.cash}</p></li>
+        <li><h3>By post</h3><p {...list('give', 'post')} data-add="Add a line">{give.post.map((l, i) => <span class="line" {...e(`post.${i}`)}>{l}</span>)}</p></li>
+      </ul>
+    </div>
+  </section>
+</Page>
+<style>
+  blockquote { margin: 0 0 .75rem; font: 340 1.45rem/1.35 var(--display); }
+  .under { margin-top: 1rem; }
+  .line { display: block; }
+  .deep .rows > li { border-color: #ffffff30; }
+</style>

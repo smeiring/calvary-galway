@@ -1,0 +1,27 @@
+{
+  "title": "Ministries",
+  "intro": "The different areas within our church where you can get involved. Please contact us for more information.",
+  "groups": [
+    { "id": "sundays", "title": "Sundays", "items": [
+      { "title": "Sunday morning Bible studies", "text": "We study the Bible verse by verse, chapter by chapter. The service starts at 11 am in the Galway Bay Hotel." },
+      { "title": "Children's ministry", "text": "Sunday mornings, for newborns to 5 year olds and for 6 to 11 year olds." },
+      { "title": "Hospitality", "text": "Every Sunday after the service we gather for food and refreshments. Feel welcome to join us." }
+    ] },
+    { "id": "groups", "title": "Small groups", "items": [
+      { "title": "Community Care Groups", "text": "Meet weekly around the city. Please check with the church for when and where, as this can vary week to week." },
+      { "title": "Worship, Prayer & Communion", "text": "The last Wednesday of every month: a time of worship, prayer and the celebration of Communion." },
+      { "title": "Prayer for the Persecuted Church", "text": "The first and third Friday of every month, together with other churches in Galway." },
+      { "title": "Equipping the Saints", "text": "Helping equip the churches around Ireland on topics such as apologetics, evangelism, children's ministry and worship. Email or call to find out which topics are next." }
+    ] },
+    { "id": "outreach", "title": "Outreach", "items": [
+      { "title": "Irish Stew Cook-Off", "text": "Every March." },
+      { "title": "Mexican Fiesta", "text": "Every May." },
+      { "title": "Night of Worship", "text": "A gathering of local churches and the community to worship the Lord." }
+    ] },
+    { "id": "serve", "title": "Get involved", "items": [
+      { "title": "Compassion", "text": "Missionary support and community involvement." },
+      { "title": "Evangelism", "text": "Door to door, and outreaches." },
+      { "title": "Sunday teams", "text": "Hospitality, ushers and greeters, and children's ministry." }
+    ] }
+  ]
+}

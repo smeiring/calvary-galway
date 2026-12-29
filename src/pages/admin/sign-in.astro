@@ -1,0 +1,18 @@
+---
+import Page from '../../layouts/Page.astro';
+if (Astro.locals.user) return Astro.redirect('/admin');
+const messages: Record<string, string> = {
+  denied: 'That Google account is not on the list of editors. Ask the person who looks after the site to add it.',
+  expired: 'The sign-in did not finish. Try again.',
+  setup: 'Google sign-in has not been set up yet. See the README, “Google setup”.',
+};
+const error = messages[Astro.url.searchParams.get('error') ?? ''];
+const to = Astro.url.searchParams.get('to') ?? '';
+---
+<Page title="Sign in" plain>
+  <section class="band wrap">
+    {error && <p class="lede" role="alert">{error}</p>}
+    <p class="lede">For people who look after this website.</p>
+    <div class="actions"><a class="button" href={`/api/auth/start?to=${encodeURIComponent(to)}`}>Sign in with Google</a></div>
+  </section>
+</Page>

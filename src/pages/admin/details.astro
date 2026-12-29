@@ -1,0 +1,33 @@
+---
+import Admin from '../../layouts/Admin.astro';
+const { content: { site }, versions } = Astro.locals;
+const fields: [keyof typeof site, string, string?][] = [
+  ['phone', 'Phone'], ['phoneIntl', 'Phone from abroad', 'With +353. Phone links use this one.'], ['email', 'Email', 'Shown on the site. Contact form messages go to the address in wrangler.jsonc.'],
+  ['venue', 'Where you meet'], ['street', 'Street'], ['area', 'Area'], ['directionsUrl', 'Directions link'],
+  ['paypalUrl', 'PayPal donate link', 'While this is empty, the Give page says to contact the church.'],
+  ['facebookUrl', 'Facebook page link'], ['facebookVideosUrl', 'Facebook videos link'], ['newsletterUrl', 'Email newsletter sign-up link'],
+  ['description', 'Description for Google and link previews'],
+];
+---
+<Admin title="Church details">
+  <p>Used across the whole site.</p>
+  <form id="details" data-version={versions.site ?? 0}>
+    <div class="fields">{fields.map(([k, l, hint]) => <label>{l}<input name={k} value={site[k]} />{hint && <small>{hint}</small>}</label>)}</div>
+    <button class="button" type="submit">Save details</button>
+    <p role="status"></p>
+  </form>
+</Admin>
+<script>
+  import { post } from '../../lib/admin-client';
+  const form = document.getElementById('details') as HTMLFormElement;
+  const inputs = [...form.querySelectorAll('input')];
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const status = form.querySelector('[role=status]')!;
+    const changes = inputs.filter((i) => i.value !== i.defaultValue).map((i) => ({ type: 'text', file: 'site', path: i.name, value: i.value }));
+    if (!changes.length) { status.textContent = 'Nothing has changed.'; return; }
+    const error = await post('/api/admin/content', { changes, versions: { site: Number(form.dataset.version) } });
+    status.textContent = error ?? 'Details saved.';
+    if (!error) { form.dataset.version = String(Number(form.dataset.version) + 1); inputs.forEach((i) => { i.defaultValue = i.value; }); }
+  });
+</script>

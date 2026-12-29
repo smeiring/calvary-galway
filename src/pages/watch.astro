@@ -1,0 +1,34 @@
+---
+import Page from '../layouts/Page.astro';
+import { niceDate, publicRecordings } from '../lib/recordings';
+const { content: { watch, site }, edit } = Astro.locals;
+const e = edit('watch');
+const recordings = await publicRecordings();
+---
+<Page title={watch.title} edit={e('title')} description="Watch Calvary Galway live every Sunday at 11 am, or catch up on past messages.">
+  <section class="band wrap split">
+    <h2 {...e('liveTitle')}>{watch.liveTitle}</h2>
+    <div class="lede">
+      <p {...e('live')}>{watch.live}</p>
+      <div class="actions"><a class="button" href={site.facebookUrl}>Watch live on Facebook</a></div>
+    </div>
+  </section>
+  <section class="deep band">
+    <div class="wrap split">
+      <h2 {...e('pastTitle')}>{watch.pastTitle}</h2>
+      {recordings.length > 0 ? (
+        <ul class="rows">
+          {recordings.map((r) => (
+            <li><h3><a href={`/sermons/${r.slug}`}>{r.title}</a></h3><p>{[r.passage, r.speaker, niceDate(r.date)].filter(Boolean).join(', ')}</p></li>
+          ))}
+        </ul>
+      ) : (
+        <div class="lede">
+          <p {...e('past')}>{watch.past}</p>
+          <div class="actions"><a class="button light" href={site.facebookVideosUrl}>See past messages</a></div>
+        </div>
+      )}
+    </div>
+  </section>
+</Page>
+<style>.deep .rows > li { border-color: #ffffff30; }</style>

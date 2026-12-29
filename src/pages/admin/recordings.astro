@@ -1,0 +1,138 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { listVideos, playable, type DriveFile } from '../../lib/drive';
+import { allRecordings, niceDate } from '../../lib/recordings';
+
+const recordings = await allRecordings();
+const known = new Set(recordings.map((r) => r.drive_file_id));
+const page = Astro.url.searchParams.get('page') ?? undefined;
+let files: DriveFile[] = [];
+let next: string | undefined;
+let driveError = '';
+try {
+  const found = await listVideos(page);
+  files = found.files.filter((f) => !known.has(f.id));
+  next = found.nextPageToken;
+} catch (err) {
+  driveError = (err as Error).message;
+}
+const gb = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(n / 1e6))} MB`);
+const stored = recordings.filter((r) => r.video === 'ready').reduce((t, r) => t + r.size, 0);
+const about = (f: DriveFile) => {
+  const v = f.videoMediaMetadata;
+  return [gb(Number(f.size ?? 0)), v?.durationMillis && `${Math.round(+v.durationMillis / 60000)} minutes`, v?.height && `${v.height}p`].filter(Boolean).join(', ');
+};
+// A date in the file name beats the day it was uploaded.
+const guess = (f: DriveFile) => /(20\d\d)[-_. ]?([01]\d)[-_. ]?([0-3]\d)/.exec(f.name)?.slice(1).join('-') ?? f.createdTime.slice(0, 10);
+const state = (r: (typeof recordings)[number]) =>
+  r.video === 'copying' ? `Copying: ${r.size ? Math.floor((r.copied / r.size) * 100) : 0}%`
+  : r.video === 'failed' ? `Copy failed. ${r.error}`
+  : r.video === 'archived' ? 'In Google Drive only'
+  : r.published ? 'On the website' : 'Copied. Check it, then publish.';
+---
+<Admin title="Recordings">
+  <p>Recordings stay in Google Drive. Copy one here to put it on the website. {stored > 0 && <>Cloudflare is holding {gb(stored)}; the first 10 GB are free.</>}</p>
+  <p role="status"></p>
+
+  <h2>New in Google Drive</h2>
+  {driveError && <p role="alert">{driveError}</p>}
+  {!driveError && !files.length && <p>There are no new videos on this page of the Drive folder.</p>}
+  <ul class="rows">
+    {files.map((f) => (
+      <li>
+        <h3>{f.name}</h3><p>{about(f)}</p>
+        {Number(f.size) > 3e9 && <p>This is a large file. A 720p export is quicker to watch and cheaper to store.</p>}
+        {playable(f) ? (
+          <details><summary>Copy to website</summary>
+            <form data-action="add"><input type="hidden" name="driveFileId" value={f.id} />
+              <div class="fields">
+                <label>Title<input name="title" required maxlength="200" /></label>
+                <label>Date<input name="date" type="date" required value={guess(f)} /></label>
+                <label>Speaker<input name="speaker" maxlength="100" /></label>
+                <label>Bible passage<input name="passage" maxlength="100" /></label>
+                <label>Series<input name="series" maxlength="100" /></label>
+                <label>Summary<textarea name="summary" rows="3" maxlength="1000"></textarea></label>
+              </div>
+              <button class="button" type="submit">Start copying</button>
+            </form>
+          </details>
+        ) : <p>Not an MP4, so some browsers can't play it. Convert it to MP4 and upload that to the folder.</p>}
+      </li>
+    ))}
+  </ul>
+  {next && <p><a href={`/admin/recordings?page=${encodeURIComponent(next)}`}>Older videos in Drive</a></p>}
+
+  <h2>Added to the website</h2>
+  {!recordings.length && <p>None yet.</p>}
+  <ul class="rows">
+    {recordings.map((r) => (
+      <li data-id={r.id} data-video={r.video}>
+        <h3>{r.title}</h3>
+        <p>{niceDate(r.date)}{r.speaker && `, ${r.speaker}`}. <strong class="state">{state(r)}</strong></p>
+        <div class="tools">
+          {r.video === 'ready' && <a href={`/sermons/${r.slug}`}>Watch</a>}
+          {r.video === 'ready' && <button type="button" data-action={r.published ? 'unpublish' : 'publish'}>{r.published ? 'Take off the website' : 'Publish'}</button>}
+          {r.video !== 'ready' && r.video !== 'copying' && <button type="button" data-action="copy">{r.video === 'failed' ? 'Try again' : 'Copy from Drive'}</button>}
+          {r.video === 'copying' && <button type="button" data-action="copy" class="stuck">Restart if stuck</button>}
+          {r.video === 'ready' && <button type="button" data-action="archive" data-sure="Remove copy? Drive keeps it">Remove copy</button>}
+        </div>
+        <details><summary>Edit details</summary>
+          <form data-action="details"><input type="hidden" name="id" value={r.id} />
+            <div class="fields">
+              <label>Title<input name="title" required maxlength="200" value={r.title} /></label>
+              <label>Date<input name="date" type="date" required value={r.date} /></label>
+              <label>Speaker<input name="speaker" maxlength="100" value={r.speaker} /></label>
+              <label>Bible passage<input name="passage" maxlength="100" value={r.passage} /></label>
+              <label>Series<input name="series" maxlength="100" value={r.series} /></label>
+              <label>Summary<textarea name="summary" rows="3" maxlength="1000">{r.summary}</textarea></label>
+            </div>
+            <button class="button" type="submit">Save details</button>
+          </form>
+        </details>
+      </li>
+    ))}
+  </ul>
+</Admin>
+<script>
+  import { post } from '../../lib/admin-client';
+  const status = document.querySelector('.admin [role=status]')!;
+  async function run(body: object, button: HTMLButtonElement) {
+    button.disabled = true;
+    const error = await post('/api/admin/recordings', body);
+    if (!error) { location.reload(); return; }
+    status.textContent = error;
+    status.scrollIntoView({ block: 'center' });
+    button.disabled = false;
+  }
+  document.querySelectorAll<HTMLFormElement>('form[data-action]').forEach((form) => form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    run({ action: form.dataset.action, ...Object.fromEntries(new FormData(form)) }, form.querySelector('button')!);
+  }));
+  document.querySelectorAll<HTMLButtonElement>('.tools button').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.sure) { const label = b.textContent; b.textContent = b.dataset.sure; delete b.dataset.sure; setTimeout(() => { b.dataset.sure = b.textContent!; b.textContent = label; }, 5000); return; }
+    run({ action: b.dataset.action, id: b.closest<HTMLElement>('[data-id]')!.dataset.id }, b);
+  }));
+  const copying = () => document.querySelectorAll<HTMLElement>('[data-video=copying]');
+  if (copying().length) {
+    const timer = setInterval(async () => {
+      const res = await fetch('/api/admin/recordings').catch(() => null);
+      if (!res?.ok) return;
+      const list = (await res.json()) as { id: number; video: string; size: number; copied: number }[];
+      let done = false;
+      copying().forEach((li) => {
+        const r = list.find((x) => String(x.id) === li.dataset.id);
+        if (!r || r.video !== 'copying') done = true;
+        else li.querySelector('.state')!.textContent = `Copying: ${r.size ? Math.floor((r.copied / r.size) * 100) : 0}%`;
+      });
+      // Don't reload over details someone is typing.
+      if (done && !document.querySelector('details[open]')) { clearInterval(timer); location.reload(); }
+      else if (done) status.textContent = 'A copy has finished. Reload to see it.';
+    }, 5000);
+  }
+</script>
+<style>
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: .75rem; }
+  details { margin-top: .75rem; }
+  summary { cursor: pointer; font-weight: 600; padding-block: .4rem; }
+  .rows p { margin-bottom: .4rem; }
+</style>

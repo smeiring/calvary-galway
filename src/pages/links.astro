@@ -1,0 +1,19 @@
+---
+import Page from '../layouts/Page.astro';
+const { content: { links }, edit, list, user } = Astro.locals;
+const e = edit('links');
+---
+<Page title={links.title} edit={e('title')} description="Churches, ministries and Bible study tools recommended by Calvary Galway.">
+  <section class="band wrap split">
+    <p class="lede" {...e('intro')}>{links.intro}</p>
+    <ul class="rows" {...list('links', 'links')} data-add="Add a link">
+      {links.links.map((l, i) => (
+        <li>
+          <h3><a href={l.url || undefined} {...e(`links.${i}.name`)}>{l.name}</a></h3>
+          {(l.text || user) && <p {...e(`links.${i}.text`)}>{l.text}</p>}
+          {user && <p class="edit-only"><strong>Web address:</strong> <span {...e(`links.${i}.url`)}>{l.url}</span></p>}
+        </li>
+      ))}
+    </ul>
+  </section>
+</Page>

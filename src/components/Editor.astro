@@ -1,0 +1,125 @@
+---
+/** Rendered only for signed-in editors, so visitors never download it. */
+const { versions, user } = Astro.locals;
+---
+<div id="editor" data-versions={JSON.stringify(versions)} role="region" aria-label="Page editor">
+  <span class="who">{user!.name}</span>
+  <button type="button" data-do="toggle">Edit this page</button>
+  <button type="button" data-do="save" hidden>Save changes</button>
+  <button type="button" data-do="cancel" hidden>Cancel</button>
+  <a href="/admin">Admin</a>
+  <span role="status"></span>
+</div>
+<script>
+  const bar = document.getElementById('editor')!;
+  const versions = JSON.parse(bar.dataset.versions!);
+  const status = bar.querySelector<HTMLElement>('[role=status]')!;
+  const button = (name: string) => bar.querySelector<HTMLButtonElement>(`[data-do=${name}]`)!;
+  const [toggle, save, cancel] = ['toggle', 'save', 'cancel'].map(button);
+  const dirty = new Map<string, string>();
+  const split = (ref: string) => { const i = ref.indexOf(':'); return { file: ref.slice(0, i), path: ref.slice(i + 1) }; };
+  const texts = () => [...dirty].map(([ref, value]) => ({ type: 'text', ...split(ref), value }));
+
+  async function send(changes: object[]) {
+    save.disabled = true;
+    status.textContent = 'Saving';
+    try {
+      const res = await fetch('/api/admin/content', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ changes, versions }) });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) throw new Error(data.error);
+      dirty.clear();
+      sessionStorage.setItem('editing', String(scrollY));
+      location.reload();
+    } catch (err) {
+      status.textContent = err instanceof TypeError ? 'Not saved. Check your connection and try again.' : (err as Error).message;
+      save.disabled = false;
+    }
+  }
+
+  function start() {
+    document.body.classList.add('editing');
+    toggle.hidden = true; save.hidden = cancel.hidden = false; save.disabled = true;
+    status.textContent = 'Click any outlined text to change it.';
+    document.querySelectorAll<HTMLElement>('[data-edit]').forEach((el) => {
+      el.setAttribute('contenteditable', 'plaintext-only');
+      if (el.contentEditable !== 'plaintext-only') el.contentEditable = 'true';
+      el.addEventListener('input', () => {
+        const ref = el.dataset.edit!;
+        dirty.set(ref, el.textContent ?? '');
+        // The same text can appear twice on a page.
+        document.querySelectorAll<HTMLElement>('[data-edit]').forEach((o) => { if (o !== el && o.dataset.edit === ref) o.textContent = el.textContent; });
+        save.disabled = false;
+        status.textContent = 'Changes not saved yet.';
+      });
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+      el.addEventListener('paste', (e) => {
+        e.preventDefault();
+        document.execCommand('insertText', false, (e.clipboardData?.getData('text/plain') ?? '').replace(/\s+/g, ' '));
+      });
+    });
+    document.querySelectorAll<HTMLElement>('[data-list]').forEach((list) => {
+      const target = { type: 'list', ...split(list.dataset.list!) };
+      const items = [...list.children] as HTMLElement[];
+      const make = (label: string, name: string, run: () => void) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = label; b.setAttribute('aria-label', name);
+        b.addEventListener('click', run);
+        return b;
+      };
+      items.forEach((item, index) => {
+        const label = item.querySelector('h2,h3')?.textContent ?? item.textContent?.slice(0, 40) ?? '';
+        const tools = document.createElement(item.matches('li') ? 'div' : 'span');
+        tools.className = 'item-tools';
+        const act = (action: string) => () => send([...texts(), { ...target, action, index }]);
+        if (index > 0) tools.insertAdjacentElement('beforeend', make('Move up', `Move up: ${label}`, act('up')));
+        if (index < items.length - 1) tools.insertAdjacentElement('beforeend', make('Move down', `Move down: ${label}`, act('down')));
+        const remove = make('Remove', `Remove: ${label}`, () => {
+          if (remove.dataset.sure) act('remove')();
+          else { remove.dataset.sure = '1'; remove.textContent = 'Really remove?'; setTimeout(() => { delete remove.dataset.sure; remove.textContent = 'Remove'; }, 4000); }
+        });
+        tools.insertAdjacentElement('beforeend', remove);
+        // Beside plain text, inside anything that holds more than one field.
+        item.insertAdjacentElement(item.dataset.edit ? 'afterend' : 'beforeend', tools);
+      });
+      const add = make(list.dataset.add ?? 'Add', list.dataset.add ?? 'Add', () => send([...texts(), { ...target, action: 'add', index: 0 }]));
+      add.className = 'item-add';
+      list.insertAdjacentElement('afterend', add);
+    });
+  }
+
+  toggle.addEventListener('click', start);
+  save.addEventListener('click', () => send(texts()));
+  cancel.addEventListener('click', () => { dirty.clear(); location.reload(); });
+  // While editing, clicking a link's words edits them rather than leaving.
+  document.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    if (document.body.classList.contains('editing') && t.closest('main a')) e.preventDefault();
+  });
+  addEventListener('beforeunload', (e) => { if (dirty.size) e.preventDefault(); });
+  // Stay in edit mode, at the same place, after a save.
+  const resume = sessionStorage.getItem('editing');
+  if (resume !== null) {
+    sessionStorage.removeItem('editing');
+    start();
+    status.textContent = 'Saved. Visitors will see it within a minute.';
+    scrollTo(0, Number(resume));
+  }
+</script>
+<style is:global>
+  #editor { position: fixed; inset: auto 0 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .6rem var(--gutter); background: #fff; color: var(--ink); border-top: 3px solid var(--wine); font-size: 1rem; }
+  #editor button, .item-tools button, .item-add { min-height: 40px; padding: .3rem .9rem; background: #fff; color: var(--ink); border: 1px solid var(--ink); font: 600 1rem var(--body); cursor: pointer; }
+  #editor button[data-do='save'], #editor button[data-do='toggle'] { background: var(--wine); border-color: var(--wine); color: #fff; }
+  #editor button[hidden] { display: none; }
+  #editor button:disabled { opacity: .5; cursor: default; }
+  #editor .who { font-weight: 600; }
+  body:has(#editor) { padding-bottom: 5rem; }
+  .editing [data-edit] { outline: 1px dashed currentColor; outline-offset: 1px; cursor: text; min-width: 3ch; }
+  .editing [data-edit]:focus { outline: 2px solid var(--wine); background: #fff; color: var(--ink); }
+  .editing [data-edit]:empty::before { content: 'Click to add text'; opacity: .6; }
+  .edit-only { display: none; }
+  .editing .edit-only { display: block; }
+  .item-tools { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: .75rem; grid-column: 1 / -1; }
+  .item-tools button { font-size: .9375rem; min-height: 36px; }
+  .item-add { margin-top: 1rem; justify-self: start; }
+  @media (min-width: 52rem) { .split > .item-add { grid-column: 2; } }
+</style>

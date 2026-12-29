@@ -1,0 +1,26 @@
+---
+import Page from '../layouts/Page.astro';
+const { content: { ministries: m }, edit, list } = Astro.locals;
+const e = edit('ministries');
+---
+<Page title={m.title} edit={e('title')} description="Children's ministry, small groups, outreach and ways to serve at Calvary Galway.">
+  <div class="wrap intro">
+    <p class="lede" {...e('intro')}>{m.intro}</p>
+    <div class="actions"><a class="button" href="/contact">Contact us</a></div>
+  </div>
+  {m.groups.map((g, i) => (
+    <section class="wrap group" id={g.id}>
+      <div class="split">
+        <h2 {...e(`groups.${i}.title`)}>{g.title}</h2>
+        <ul class="rows" {...list('ministries', `groups.${i}.items`)} data-add={`Add to ${g.title}`}>{g.items.map((it, j) => (
+          <li><h3 {...e(`groups.${i}.items.${j}.title`)}>{it.title}</h3><p {...e(`groups.${i}.items.${j}.text`)}>{it.text}</p></li>
+        ))}</ul>
+      </div>
+    </section>
+  ))}
+</Page>
+<style>
+  .intro { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+  .group { padding-bottom: clamp(2.5rem, 6vw, 4.5rem); scroll-margin-top: 1.5rem; }
+  .group .split { border-top: 2px solid var(--deep); padding-top: 1.75rem; }
+</style>

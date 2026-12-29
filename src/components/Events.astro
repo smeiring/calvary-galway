@@ -1,0 +1,18 @@
+---
+const { content: { 'this-week': week }, edit, list } = Astro.locals;
+const e = edit('this-week');
+---
+<ul class="rows" {...list('this-week', 'events')} data-add="Add an event">
+  {week.events.map((ev, i) => (
+    <li>
+      <p class="when"><strong {...e(`events.${i}.when`)}>{ev.when}</strong><span {...e(`events.${i}.time`)}>{ev.time}</span></p>
+      <div><h3 {...e(`events.${i}.title`)}>{ev.title}</h3><p {...e(`events.${i}.text`)}>{ev.text}</p></div>
+    </li>
+  ))}
+</ul>
+<style>
+  li { display: grid; gap: .5rem 2rem; }
+  .when { margin: 0; }
+  .when strong, .when span { display: block; }
+  @media (min-width: 40rem) { li { grid-template-columns: 11rem minmax(0, 1fr); } }
+</style>

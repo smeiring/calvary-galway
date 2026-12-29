@@ -1,0 +1,31 @@
+---
+import Base from './Base.astro';
+interface Props { title: string }
+const { title } = Astro.props;
+const here = Astro.url.pathname;
+---
+<Base {title} plain>
+  <div class="wrap admin">
+    <nav aria-label="Admin">
+      {[['/admin', 'Edit pages'], ['/admin/recordings', 'Recordings'], ['/admin/details', 'Church details'], ['/admin/history', 'History']].map(([h, l]) => <a href={h} aria-current={here === h ? 'page' : undefined}>{l}</a>)}
+      <form method="post" action="/api/auth/sign-out"><button type="submit">Sign out</button></form>
+    </nav>
+    <h1>{title}</h1>
+    <slot />
+  </div>
+</Base>
+<style is:global>
+  .admin { padding-block: 1.5rem var(--gap); }
+  .admin > nav { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.75rem; padding-bottom: 1rem; margin-bottom: 2.5rem; border-bottom: 1px solid var(--line); }
+  .admin > nav a { padding-block: .6rem; text-decoration: none; font-weight: 600; }
+  .admin > nav a[aria-current] { box-shadow: inset 0 -2px var(--wine); }
+  .admin > nav form { margin-left: auto; }
+  .admin h1 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 1rem; }
+  .admin h2 { font-size: 1.7rem; margin: 3rem 0 1rem; }
+  .admin label { display: grid; gap: .3rem; font-weight: 600; max-width: 40rem; }
+  .admin input, .admin textarea { width: 100%; min-height: 46px; padding: .6rem .75rem; font: 400 1.0625rem/1.4 var(--body); color: inherit; background: #fff; border: 1px solid #7d8c8b; border-radius: 0; }
+  .admin small { font-weight: 400; font-size: .9375rem; }
+  .admin button:not(.button) { min-height: 42px; padding: .3rem 1rem; background: none; color: inherit; border: 1px solid currentColor; font: 600 1rem var(--body); cursor: pointer; }
+  .admin [role='status'] { min-height: 1.6em; font-weight: 600; }
+  .admin .fields { display: grid; gap: 1rem; margin-block: 1rem; }
+</style>

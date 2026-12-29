@@ -1,0 +1,57 @@
+---
+import Page from '../layouts/Page.astro';
+const { site } = Astro.locals.content;
+---
+<Page title="Contact" description="Call, email or visit Calvary Galway. Sundays at 11 am in the Galway Bay Hotel, Salthill.">
+  <section class="band wrap split">
+    <div>
+      <h2>Visit us</h2>
+      <p class="gap">Sunday mornings at 11 am<br />{site.venue}<br />{site.street}<br />{site.area}<br /><a href={site.directionsUrl}>Get directions</a></p>
+      <h2>Call or email</h2>
+      <p class="gap"><a href={`tel:${site.phoneIntl.replaceAll(' ', '')}`}>{site.phone}</a><br />From outside Ireland: {site.phoneIntl}<br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
+    </div>
+    <form id="contact" action="/api/contact" method="post">
+      <h2>Send a message</h2>
+      <label>Your name<input name="name" autocomplete="name" required maxlength="120" /></label>
+      <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="200" /></label>
+      <label>Message<textarea name="message" rows="7" required maxlength="5000"></textarea></label>
+      <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+      {site.turnstileSiteKey && <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey}></div>}
+      <button class="button" type="submit">Send message</button>
+      <p role="status"></p>
+    </form>
+  </section>
+  <section class="wine band"><div class="wrap split">
+    <h2>Prayer and news by email</h2>
+    <div><p class="lede">Get prayer requests and news from the church.</p><div class="actions"><a class="button light" href={site.newsletterUrl}>Sign up</a></div></div>
+  </div></section>
+  {site.turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+</Page>
+<script>
+  const form = document.getElementById('contact') as HTMLFormElement;
+  const status = form.querySelector<HTMLElement>('[role=status]')!;
+  const button = form.querySelector('button')!;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    button.disabled = true;
+    status.textContent = '';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+      const data = (await res.json()) as { error: string };
+      if (res.ok) { form.reset(); status.textContent = 'Message sent. Thank you, we will be in touch.'; }
+      else status.textContent = data.error;
+    } catch {
+      status.textContent = 'Your message was not sent. Check your connection and try again.';
+    }
+    button.disabled = false;
+  });
+</script>
+<style>
+  .gap { margin: .75rem 0 2.5rem; }
+  form { display: grid; gap: 1.25rem; justify-items: start; }
+  label { display: grid; gap: .35rem; width: 100%; max-width: 36rem; font-weight: 600; }
+  input, textarea { width: 100%; min-height: 48px; padding: .7rem .8rem; font: 400 1.0625rem/1.5 var(--body); color: inherit; background: #fff; border: 1px solid #7d8c8b; border-radius: 0; }
+  textarea { resize: vertical; }
+  .trap { position: absolute; left: -9999px; }
+  [role='status'] { font-weight: 600; min-height: 1.6em; }
+</style>

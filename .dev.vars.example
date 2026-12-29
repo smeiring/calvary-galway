@@ -1,0 +1,10 @@
+# Copy to .dev.vars for local work. For the live site use: npx wrangler secret put NAME
+SESSION_SECRET=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# Comma separated Google accounts allowed to edit.
+ADMIN_EMAILS=
+# The Drive folder's id: the last part of its web address.
+DRIVE_FOLDER_ID=
+# The service account's JSON key, on one line, in single quotes.
+GOOGLE_SERVICE_ACCOUNT=

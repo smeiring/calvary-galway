@@ -1,0 +1,28 @@
+---
+import { env } from 'cloudflare:workers';
+import Admin from '../../layouts/Admin.astro';
+const { versions } = Astro.locals;
+const names: Record<string, string> = { site: 'Church details', home: 'Home', about: 'About us', 'this-week': 'This week', ministries: 'Ministries', watch: 'Watch', give: 'Give', links: 'Links' };
+const { results } = await env.DB.prepare('SELECT file, version, saved_by, saved_at FROM content_history ORDER BY saved_at DESC, version DESC LIMIT 100').all<{ file: string; version: number; saved_by: string; saved_at: string }>();
+const when = (s: string) => new Date(`${s.replace(' ', 'T')}Z`).toLocaleString('en-IE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Dublin' });
+---
+<Admin title="History">
+  <p>Every save is kept. Restoring an older version is itself a save, so it can be undone too.</p>
+  <p role="status"></p>
+  {!results.length && <p>Nothing has been edited yet.</p>}
+  <ul class="rows">
+    {results.map((r) => (
+      <li><div><strong>{names[r.file] ?? r.file}</strong>, {r.version === 0 ? 'the original' : `saved ${when(r.saved_at)} by ${r.saved_by}`}</div>
+        {versions[r.file] === r.version ? <span>On the site now</span> : <button type="button" data-file={r.file} data-version={r.version}>Restore</button>}
+      </li>
+    ))}
+  </ul>
+</Admin>
+<script>
+  import { post } from '../../lib/admin-client';
+  document.querySelectorAll<HTMLButtonElement>('button[data-file]').forEach((b) => b.addEventListener('click', async () => {
+    const error = await post('/api/admin/restore', { file: b.dataset.file, version: Number(b.dataset.version) });
+    if (error) document.querySelector('.admin [role=status]')!.textContent = error; else location.reload();
+  }));
+</script>
+<style>li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 2rem; padding-block: .8rem !important; }</style>

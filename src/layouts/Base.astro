@@ -1,0 +1,103 @@
+---
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/karla/wght.css';
+import '../styles/global.css';
+import Editor from '../components/Editor.astro';
+
+interface Props { title?: string; description?: string; plain?: boolean }
+const { content: { site }, user, edit } = Astro.locals;
+const e = edit('site');
+const { title, description = site.description, plain = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '') || '/';
+const canonical = new URL(path, Astro.site);
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Church in Salthill, Galway`;
+const nav = [
+  ['/about', 'About'], ['/this-week', 'This week'], ['/ministries', 'Ministries'],
+  ['/watch', 'Watch'], ['/contact', 'Contact'], ['/give', 'Give'],
+];
+const church = {
+  '@context': 'https://schema.org', '@type': 'Church', name: site.name, url: Astro.site?.href,
+  telephone: site.phoneIntl, email: site.email, foundingDate: '2000-06', sameAs: [site.facebookUrl],
+  address: { '@type': 'PostalAddress', streetAddress: `${site.venue}, ${site.street}, Salthill`, addressLocality: 'Galway', addressCountry: 'IE' },
+};
+---
+<!doctype html>
+<html lang="en-IE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#102a30" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/og.jpg', Astro.site)} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(church).replace(/</g, '\\u003c')} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="deep">
+      <div class="wrap bar">
+        <a class="logo" href="/"><img src="/img/logo-white.png" alt="Calvary Galway, home" width="181" height="40" /></a>
+        <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+        <nav id="nav" aria-label="Main">
+          {nav.map(([href, label]) => <a href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="deep">
+      <div class="wrap foot">
+        <div>
+          <p class="big">Sundays at 11 am</p>
+          <p>{site.venue}<br />{site.street}, {site.area}<br /><a href={site.directionsUrl}>Get directions</a></p>
+        </div>
+        <div>
+          <p><a href={`tel:${site.phoneIntl.replaceAll(' ', '')}`}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
+          <p><a href={site.facebookUrl}>Facebook</a><br /><a href={site.newsletterUrl}>Prayer and news emails</a><br /><a href="/links">Links</a></p>
+        </div>
+        <div>
+          <p {...e('footerLine')}>{site.footerLine}</p>
+          <p>Member of <a href="http://www.aontas.ie/">Aontas</a>.</p>
+          <p>© {new Date().getFullYear()} {site.name}</p>
+        </div>
+      </div>
+    </footer>
+    {user && !plain && <Editor />}
+    <script>
+      const btn = document.querySelector<HTMLButtonElement>('.menu')!;
+      const set = (open: boolean) => btn.setAttribute('aria-expanded', String(open));
+      btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); }
+      });
+    </script>
+  </body>
+</html>
+<style>
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 2rem; min-height: 5.5rem; }
+  .logo { padding-block: .75rem; }
+  nav { display: flex; gap: clamp(1rem, 2.4vw, 2rem); }
+  nav a { padding-block: .75rem; text-decoration: none; font-weight: 500; font-size: 1.0625rem; box-shadow: inset 0 -2px transparent; }
+  nav a:hover, nav a[aria-current] { box-shadow: inset 0 -2px var(--shell); }
+  .menu { display: none; min-height: 44px; padding: 0 1rem; background: none; border: 1px solid currentColor; color: inherit; font: 600 1rem var(--body); cursor: pointer; }
+  @media (max-width: 47.99rem) {
+    .bar { min-height: 4.5rem; }
+    .menu { display: block; }
+    nav { display: none; flex-basis: 100%; flex-direction: column; gap: 0; padding-bottom: 1rem; }
+    nav a { border-top: 1px solid #ffffff26; font-size: 1.2rem; }
+    nav a[aria-current] { box-shadow: inset 3px 0 var(--shell); padding-left: 1rem; }
+    .menu[aria-expanded='true'] + nav { display: flex; }
+  }
+  @media (scripting: none) { .menu { display: none; } nav { display: flex; } }
+  footer { border-top: 1px solid #ffffff26; }
+  .foot { display: grid; gap: 2rem clamp(2rem, 6vw, 5rem); padding-block: clamp(3rem, 6vw, 4.5rem); }
+  @media (min-width: 48rem) { .foot { grid-template-columns: 1.2fr 1fr 1.2fr; } }
+  .foot .big { font: 340 1.8rem/1.1 var(--display); }
+  .foot a { display: inline-block; padding-block: .15rem; }
+</style>

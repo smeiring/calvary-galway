@@ -1,0 +1,21 @@
+---
+import Page from '../../layouts/Page.astro';
+import { findRecording, niceDate } from '../../lib/recordings';
+const r = await findRecording(Astro.params.slug!, !!Astro.locals.user);
+if (!r) return Astro.rewrite('/404');
+const date = niceDate(r.date, true);
+---
+<Page title={r.title} description={r.summary || `${r.title}. A message from Calvary Galway, ${date}.`}>
+  <article class="band wrap">
+    {!r.published && <p class="draft"><strong>Draft.</strong> Only signed-in editors can see this page. Publish it from <a href="/admin/recordings">Recordings</a>.</p>}
+    <video controls preload="metadata" playsinline src={`/media/${r.slug}`}></video>
+    <p class="lede meta">{[r.passage, r.speaker, r.series].filter(Boolean).join(', ')}<br />{date}</p>
+    {r.summary && <p>{r.summary}</p>}
+    <p><a href="/watch">All messages</a></p>
+  </article>
+</Page>
+<style>
+  video { display: block; width: 100%; max-height: 80vh; aspect-ratio: 16 / 9; background: var(--deep); }
+  .meta { margin-top: 1.5rem; }
+  .draft { padding: 1rem; border: 1px solid var(--wine); max-width: none; }
+</style>

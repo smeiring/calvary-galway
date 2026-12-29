@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import Events from '../components/Events.astro';
+const { content: { home, site }, edit, list } = Astro.locals;
+const e = edit('home');
+---
+<Base>
+  <section class="hero deep">
+    <img class="sea" src="/img/sea-1400.webp" srcset="/img/sea-800.webp 800w, /img/sea-1400.webp 1400w, /img/sea-1900.webp 1900w" sizes="(max-width: 48rem) 180vw, 100vw" alt="" width="1900" height="466" fetchpriority="high" />
+    <div class="wrap inner">
+      <h1>{home.headline.map((w, i) => <span {...e(`headline.${i}`)}>{w}</span>)}</h1>
+      <div class="sunday">
+        <h2 id="sunday">Every Sunday, 11 am</h2>
+        <p>{site.venue}<br />{site.street}, {site.area}</p>
+        <div class="actions">
+          <a class="button light" href={site.directionsUrl}>Get directions</a>
+          <a class="button plain" href="/watch">Watch live</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band wrap split">
+    <h2 lang="ga" {...e('welcomeTitle')}>{home.welcomeTitle}</h2>
+    <div class="lede">
+      <div {...list('home', 'welcome')} data-add="Add a paragraph">{home.welcome.map((p, i) => <p {...e(`welcome.${i}`)}>{p}</p>)}</div>
+      <div class="actions"><a class="button" href="/about">What we believe</a></div>
+    </div>
+  </section>
+
+  <section class="wine band">
+    <div class="wrap">
+      <p class="lede" {...e('prayerIntro')}>{home.prayerIntro}</p>
+      <blockquote {...e('verse')}>{home.verse}</blockquote>
+      <p {...e('verseRef')}>{home.verseRef}</p>
+    </div>
+  </section>
+
+  <section class="band wrap split">
+    <h2>Through the week</h2>
+    <Events />
+  </section>
+</Base>
+<script>
+  // Name the actual date. From 1 pm on a Sunday (Irish time) it moves to the next one.
+  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Dublin' }));
+  const days = now.getDay() === 0 && now.getHours() < 13 ? 0 : 7 - now.getDay();
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days);
+  const el = document.getElementById('sunday');
+  if (el) el.textContent = (days === 0 ? 'Today, ' : 'This Sunday, ') + next.toLocaleDateString('en-IE', { day: 'numeric', month: 'long' }).replace(' ', '\u00a0') + ', 11\u00a0am';
+</script>
+<style>
+  .hero { position: relative; isolation: isolate; }
+  .sea { position: absolute; inset: 0; z-index: -2; width: 100%; height: 78%; object-fit: cover; }
+  .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#102a3000 15%, #102a3099 48%, var(--deep) 78%); }
+  .inner { display: grid; gap: 2.5rem 4rem; align-items: end; padding-block: clamp(7rem, 17vw, 14rem) clamp(3rem, 6vw, 5rem); }
+  h1 { font-size: clamp(3.5rem, 11.5vw, 9rem); font-weight: 260; line-height: .95; letter-spacing: -0.035em; }
+  h1 span { display: block; }
+  .sunday h2 { font-size: 1.7rem; margin-bottom: .6rem; }
+  @media (min-width: 60rem) { .inner { grid-template-columns: minmax(0, 1fr) 21rem; } .sunday { padding-bottom: .9rem; } }
+  blockquote { margin: .5rem 0 1.5rem; font: 300 clamp(2.1rem, 5.6vw, 4.4rem)/1.08 var(--display); letter-spacing: -0.02em; text-wrap: balance; }
+</style>

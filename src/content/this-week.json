@@ -1,0 +1,11 @@
+{
+  "title": "This week",
+  "intro": "What happens regularly at Calvary Galway. Times can change, so call or email if you are coming for the first time.",
+  "notices": [],
+  "events": [
+    { "when": "Every Sunday", "time": "11 am to 1 pm", "title": "Sunday morning worship", "text": "We study the Bible verse by verse, chapter by chapter, in the Galway Bay Hotel. Children's ministry runs in the morning, with food and refreshments afterwards." },
+    { "when": "Every week", "time": "Days vary", "title": "Community Care Groups", "text": "Groups meet around the city. When and where can vary week to week, so please check with the church." },
+    { "when": "Last Wednesday of the month", "time": "7:30 pm", "title": "Worship, Prayer & Communion", "text": "We worship our Lord and come before Him for personal needs or to intercede for others. (Acts 2:42)" },
+    { "when": "First and third Friday", "time": "Ask us for details", "title": "Prayer for the Persecuted Church", "text": "We meet with other churches in Galway to pray for our brothers and sisters who are being persecuted throughout the world." }
+  ]
+}
